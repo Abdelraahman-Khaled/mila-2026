@@ -1,0 +1,59 @@
+import Img from '@/components/Img';
+import Laptop from './Laptop';
+import Phone from './Phone';
+
+/** Showcase for a project: laptop + phone for web work, a fan of phones otherwise. */
+export default function Stage({ p, small }) {
+  const social = p.social || [];
+  const video = p.video || [];
+  const shots = [...social.map((src) => ({ src, kind: 'post' })), ...video.map((v) => ({ src: v.img, kind: 'video' }))];
+
+  if (p.web) {
+    const first = shots[0];
+    return (
+      <div className={'stage-m web' + (small ? ' sm' : '')}>
+        <div className="st-lap">
+          <Laptop w={p.web[0]} alt={p.short + ' website, live site screenshot'} />
+        </div>
+        {first && (
+          <Phone
+            src={first.src}
+            kind={first.kind}
+            handle={p.handle || p.short}
+            alt={p.short + (first.kind === 'video' ? ' video cover' : ' social design')}
+            className="st-ph"
+          />
+        )}
+        {!first && p.identity && (
+          <div className="st-id">
+            <Img name={p.logo} alt={p.short + ' identity'} loading="lazy" />
+          </div>
+        )}
+        {!first && p.proof && (
+          <div className="st-proof">
+            <Img name={p.proof.img} alt={'WhatsApp message from ' + p.short} loading="lazy" />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const hero = video.length ? { src: video[0].img, kind: 'video' } : { src: social[0], kind: 'post' };
+  const rest = social.filter((s) => hero.kind === 'video' || s !== social[0]);
+  const fan = [rest[0] && { src: rest[0], kind: 'post' }, hero, rest[1] && { src: rest[1], kind: 'post' }].filter(Boolean);
+
+  return (
+    <div className={'stage-m phones' + (small ? ' sm' : '')}>
+      {fan.map((s, i) => (
+        <Phone
+          key={i}
+          src={s.src}
+          kind={s.kind}
+          handle={p.handle || p.short}
+          alt={p.short + (s.kind === 'video' ? ' video cover' : ' social design')}
+          className={'fan f' + i}
+        />
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,62 @@
+'use client';
+
+import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import Img from './Img';
+
+const LightboxContext = createContext(() => {});
+
+/** open(items: {img, alt}[], index) */
+export const useLightbox = () => useContext(LightboxContext);
+
+export default function LightboxProvider({ children }) {
+  const dialog = useRef(null);
+  const [state, setState] = useState({ items: [], i: 0 });
+
+  const open = useCallback((items, i) => {
+    setState({ items, i });
+    dialog.current?.showModal();
+  }, []);
+  const step = (d) => setState((s) => ({ ...s, i: (s.i + d + s.items.length) % s.items.length }));
+  const cur = state.items[state.i];
+
+  return (
+    <LightboxContext.Provider value={open}>
+      {children}
+      <dialog
+        ref={dialog}
+        className="lb"
+        aria-label="Image viewer"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') step(1);
+          if (e.key === 'ArrowLeft') step(-1);
+        }}
+        onClick={(e) => {
+          if (e.target === dialog.current || e.target.tagName === 'FIGURE') dialog.current.close();
+        }}
+      >
+        <button className="x" onClick={() => dialog.current.close()} aria-label="Close">
+          ✕
+        </button>
+        {state.items.length > 1 && (
+          <button className="pv" onClick={() => step(-1)} aria-label="Previous image">
+            ←
+          </button>
+        )}
+        {state.items.length > 1 && (
+          <button className="nx" onClick={() => step(1)} aria-label="Next image">
+            →
+          </button>
+        )}
+        <figure>
+          {cur && <Img key={cur.img} name={cur.img} alt={cur.alt} />}
+          {cur && (
+            <figcaption className="mono">
+              {cur.alt}
+              {state.items.length > 1 ? `  ·  ${state.i + 1} / ${state.items.length}` : ''}
+            </figcaption>
+          )}
+        </figure>
+      </dialog>
+    </LightboxContext.Provider>
+  );
+}
