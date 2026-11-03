@@ -126,3 +126,38 @@ export function lPath(e, t) {
     corner: s ? [o, r] : [n, a],
   };
 }
+
+/** The 8 legal knight jumps (two squares one way, one square the other). */
+const KNIGHT_JUMPS = [
+  [1, 2], [2, 1], [2, -1], [1, -2],
+  [-1, -2], [-2, -1], [-2, 1], [-1, 2],
+];
+
+/**
+ * Shortest sequence of legal knight moves from `from` to `to` ([x, y] board
+ * coords, 0–7), never landing on a square in `blocked` (other pieces).
+ * Returns the landing squares after `from`, ending with `to`; [] if unreachable.
+ */
+export function knightRoute(from, to, blocked = []) {
+  const key = ([x, y]) => x * 8 + y;
+  const goal = key(to);
+  const block = new Set(blocked.map(key).filter((k) => k !== goal));
+  const prev = new Map([[key(from), null]]);
+  const queue = [from];
+  while (queue.length) {
+    const cur = queue.shift();
+    if (key(cur) === goal) {
+      const route = [];
+      for (let k = goal; k !== key(from); k = prev.get(k)) route.unshift([Math.floor(k / 8), k % 8]);
+      return route;
+    }
+    for (const [dx, dy] of KNIGHT_JUMPS) {
+      const next = [cur[0] + dx, cur[1] + dy];
+      const k = key(next);
+      if (next[0] < 0 || next[0] > 7 || next[1] < 0 || next[1] > 7 || prev.has(k) || block.has(k)) continue;
+      prev.set(k, key(cur));
+      queue.push(next);
+    }
+  }
+  return [];
+}

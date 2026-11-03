@@ -131,7 +131,7 @@ export default function WorkIndex() {
               Room for the rest of the portfolio.
             </h2>
           </header>
-          <div className="ggrid" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
+          <div className="ggrid slots">
             {SLOTS.map((s) => (
               <div key={s.id} className="gslot">
                 <div>
