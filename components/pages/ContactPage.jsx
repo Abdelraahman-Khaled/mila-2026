@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CONTACT, CONTACT_WHO, PROBLEMS } from '@/lib/data';
+import Icon from '@/components/Icon';
 
 /** "Bring us the problem" — builds an email brief from two quick choices. */
 export default function ContactPage() {
@@ -17,83 +18,95 @@ The problem: ${p ? p.q : problem === 'other' ? '[describe it]' : '[pick one]'}
 Let's talk.
 `;
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const ready = Boolean(problem && who);
 
   return (
     <>
-      <section className="env-red">
-        <div className="wrap phead">
+      <section className="env-ink ct-hero">
+        <div className="wrap phead ct-head">
           <p className="mono">Contact</p>
           <h1 className="d1">
             Bring us the problem.
             <br />
             <em>We&apos;ll find the move.</em>
           </h1>
+          <p className="lede">Two quick choices and we&apos;ll draft the email for you.</p>
         </div>
-        <div className="wrap composer" style={{ paddingBottom: 'clamp(80px,10vw,140px)' }}>
-          <div className="q">
-            <div>
-              <p className="d3" id="q1">
-                What&apos;s the problem?
-              </p>
-              <div className="opts" role="group" aria-labelledby="q1">
+
+        <div className="wrap ct-composer">
+          <div className="ct-steps">
+            <fieldset className="ct-step">
+              <legend>
+                <span className="ct-num">01</span>
+                <span className="d3">What&apos;s the problem?</span>
+              </legend>
+              <div className="ct-opts">
                 {PROBLEMS.map((x) => (
-                  <button key={x.id} aria-pressed={problem === x.id} onClick={() => setProblem(x.id)}>
+                  <button key={x.id} type="button" aria-pressed={problem === x.id} onClick={() => setProblem(x.id)}>
                     {x.q}
                   </button>
                 ))}
-                <button aria-pressed={problem === 'other'} onClick={() => setProblem('other')}>
+                <button type="button" aria-pressed={problem === 'other'} onClick={() => setProblem('other')}>
                   Something else
                 </button>
               </div>
-            </div>
-            <div style={{ marginTop: 44 }}>
-              <p className="d3" id="q2">
-                Who are you?
-              </p>
-              <div className="opts" role="group" aria-labelledby="q2">
+            </fieldset>
+
+            <fieldset className="ct-step">
+              <legend>
+                <span className="ct-num">02</span>
+                <span className="d3">Who are you?</span>
+              </legend>
+              <div className="ct-opts">
                 {CONTACT_WHO.map((w) => (
-                  <button key={w} aria-pressed={who === w} onClick={() => setWho(w)}>
+                  <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)}>
                     {w}
                   </button>
                 ))}
               </div>
+            </fieldset>
+          </div>
+
+          <aside className="ct-brief" aria-label="Your brief">
+            <div className="ct-brief-top">
+              <p className="mono">Your brief</p>
+              <span className={'ct-status' + (ready ? ' on' : '')}>{ready ? 'Ready' : 'Draft'}</span>
             </div>
-          </div>
-          <div className="out">
-            <p className="mono red">Your brief</p>
             <pre aria-live="polite">{`Subject: ${subject}\n\n${body}`}</pre>
-            <a className="btn" href={mailto}>
+            <a className="btn ct-send" href={mailto}>
               {'Open in your email app '}
-              <span className="arr">↗</span>
+              <span className="arr"><Icon name="ne" /></span>
             </a>
-            <p className="mono mute" style={{ marginTop: 16 }}>
-              {'Nothing is sent from this page. It opens a draft to '}
-              {CONTACT.email}.
+            <p className="ct-note">
+              Nothing is sent from this page. It opens a draft to {CONTACT.email}.
             </p>
-          </div>
+          </aside>
         </div>
       </section>
-      <section className="env-ink sec">
-        <div className="wrap grid" style={{ rowGap: 40 }}>
-          <div style={{ gridColumn: '1 / span 7' }}>
-            <div className="lines" style={{ marginTop: 0 }}>
-              <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>
-              <a href={'tel:' + CONTACT.tel}>{CONTACT.phone}</a>
+
+      <section className="env-deep ct-direct">
+        <div className="wrap">
+          <p className="mono ct-label">Or reach us directly</p>
+          <div className="ct-cards">
+            <a className="ct-card" href={'mailto:' + CONTACT.email}>
+              <span className="mono">Email</span>
+              <strong>{CONTACT.email}</strong>
+              <span className="arr" aria-hidden="true"><Icon name="ne" /></span>
+            </a>
+            <a className="ct-card" href={'tel:' + CONTACT.tel}>
+              <span className="mono">Phone</span>
+              <strong dir="ltr">{CONTACT.phone}</strong>
+              <span className="arr" aria-hidden="true"><Icon name="ne" /></span>
+            </a>
+            <div className="ct-card ct-where">
+              <span className="mono">Where we work</span>
+              <ul>
+                {CONTACT.markets.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+              <span className="ct-base">Base · {CONTACT.base}</span>
             </div>
-          </div>
-          <div style={{ gridColumn: '9 / span 4' }}>
-            <p className="mono mute" style={{ marginBottom: 12 }}>
-              Where we work
-            </p>
-            {CONTACT.markets.map((m) => (
-              <p key={m} style={{ fontSize: 22, fontWeight: 700 }}>
-                {m}
-              </p>
-            ))}
-            <p className="mono mute" style={{ marginTop: 26 }}>
-              {'Base · '}
-              {CONTACT.base}
-            </p>
           </div>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import Link from './Link';
+import Icon from '@/components/Icon';
 
 export default function NotFound() {
   return (
@@ -9,7 +10,7 @@ export default function NotFound() {
         <p style={{ marginTop: 40 }}>
           <Link to="/" className="btn">
             {'Back to the start '}
-            <span className="arr">↗</span>
+            <span className="arr"><Icon name="ne" /></span>
           </Link>
         </p>
       </div>

@@ -2,6 +2,7 @@ import Img from '@/components/Img';
 import Link from '@/components/Link';
 import FinalCta from '@/components/FinalCta';
 import { CONTACT } from '@/lib/data';
+import Icon from '@/components/Icon';
 
 const PRINCIPLES = [
   ['Move 1 · Read the board.', 'Every engagement starts with the business question, not the content calendar.', 1],
@@ -121,7 +122,7 @@ export default function ApproachPage() {
             <p style={{ marginTop: 28 }}>
               <Link to="/work" className="tlink">
                 {'See their work '}
-                <span className="arr">↗</span>
+                <span className="arr"><Icon name="ne" /></span>
               </Link>
             </p>
           </div>

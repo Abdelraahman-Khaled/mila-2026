@@ -5,6 +5,7 @@ import Link from '@/components/Link';
 import SplitText from '@/components/motion/SplitText';
 import Stage from '@/components/mockups/Stage';
 import { PROJECTS, getSector, getService } from '@/lib/data';
+import Icon from '@/components/Icon';
 
 /** Home: "Games we've won" — tabbed project viewer (arrow keys supported). */
 export default function GamesViewer() {
@@ -88,7 +89,7 @@ export default function GamesViewer() {
             </div>
             <div className="vnav">
               <button type="button" onClick={() => select(i - 1)} aria-label="Previous project">
-                ←
+                <Icon name="left" />
               </button>
               <span className="mono mute">
                 {'Game '}
@@ -97,11 +98,11 @@ export default function GamesViewer() {
                 {PROJECTS.length}
               </span>
               <button type="button" onClick={() => select(i + 1)} aria-label="Next project">
-                →
+                <Icon name="right" />
               </button>
               <Link to={'/work/' + p.slug} className="btn" style={{ marginLeft: 'auto' }} data-cursor="Open">
                 {'Open the full game '}
-                <span className="arr">↗</span>
+                <span className="arr"><Icon name="ne" /></span>
               </Link>
             </div>
           </div>

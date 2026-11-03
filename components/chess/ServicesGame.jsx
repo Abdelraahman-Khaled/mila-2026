@@ -8,6 +8,7 @@ import KnightPiece from './KnightPiece';
 import useKnight from './useKnight';
 import { PROBLEMS, SERVICES, getProject, getService } from '@/lib/data';
 import { cellStyle, knightTransform, lPath, sqToXY } from '@/lib/chess';
+import Icon from '@/components/Icon';
 
 /** Each opponent piece is a business problem; capture one to see our move. */
 export default function ServicesGame({ initial }) {
@@ -98,7 +99,7 @@ export default function ServicesGame({ initial }) {
             {PROBLEMS.length}
           </span>
           <button type="button" onClick={reset}>
-            Reset board ↺
+            Reset board <Icon name="rotate" />
           </button>
         </div>
       </div>
@@ -126,7 +127,7 @@ export default function ServicesGame({ initial }) {
             <div style={{ marginTop: 14, display: 'flex', gap: 18, flexWrap: 'wrap' }}>
               {shown.proof.map((slug) => (
                 <Link key={slug} to={'/work/' + slug} className="tlink">
-                  {getProject(slug).short} <span className="arr">↗</span>
+                  {getProject(slug).short} <span className="arr"><Icon name="ne" /></span>
                 </Link>
               ))}
             </div>

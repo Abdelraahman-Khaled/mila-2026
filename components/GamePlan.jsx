@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from './Link';
 import { CONTACT, getProject, getService } from '@/lib/data';
 import { GP_BUSINESS, GP_NEEDS, GP_PLANS, GP_STAGES, GP_STAGE_LINES, isEmail } from '@/lib/gameplan';
+import Icon from '@/components/Icon';
 
 function Question({ n, step, title, opts, val, set, next, setStep }) {
   return (
@@ -136,14 +137,14 @@ export default function GamePlan() {
             {tried && !isEmail(email) && <p className="gp-err">Please enter a valid email address.</p>}
             <button className="btn" type="submit" tabIndex={step === 3 ? 0 : -1} style={{ marginTop: 26 }}>
               {'Build my game plan '}
-              <span className="arr">↗</span>
+              <span className="arr"><Icon name="ne" /></span>
             </button>
           </form>
         </div>
       )}
       {step > 0 && step < 4 && (
         <button type="button" className="gp-back mono" onClick={() => setStep(step - 1)}>
-          ← Back
+          <Icon name="left" /> Back
         </button>
       )}
       {step === 4 && plan && (
@@ -189,17 +190,23 @@ export default function GamePlan() {
               <p className="big">{plan.g.proof.line}</p>
               <Link to={'/work/' + plan.g.proof.slug} className="tlink" style={{ marginTop: 18 }}>
                 {'See the case · '}
-                {getProject(plan.g.proof.slug).short} <span className="arr">↗</span>
+                {getProject(plan.g.proof.slug).short} <span className="arr"><Icon name="ne" /></span>
               </Link>
             </section>
           </div>
           <div className="gp-actions">
             <a className="btn" href={mailto}>
               {'Send it to '}
-              {email.trim()} <span className="arr">↗</span>
+              {email.trim()} <span className="arr"><Icon name="ne" /></span>
             </a>
             <button type="button" className="tlink" onClick={copy}>
-              {copied ? 'Copied ✓' : 'Copy the plan'}
+              {copied ? (
+                <>
+                  Copied <Icon name="check" />
+                </>
+              ) : (
+                'Copy the plan'
+              )}
             </button>
             <button
               type="button"

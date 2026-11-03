@@ -8,6 +8,7 @@ import SplitText from '@/components/motion/SplitText';
 import useParallax from '@/components/motion/useParallax';
 import { TICKER } from '@/lib/data';
 import { reducedMotion } from '@/lib/motion';
+import Icon from '@/components/Icon';
 
 const WORDS = ['SEO', 'Paid campaigns', 'Websites', 'Branding', 'Social media', 'Video'];
 
@@ -37,7 +38,7 @@ export default function Hero() {
         <div className="hx-ctas">
           <Link to="/work" className="btn" data-cursor="View">
             {'See our work '}
-            <span className="arr">↗</span>
+            <span className="arr"><Icon name="ne" /></span>
           </Link>
           <a
             href="#plan"
@@ -48,12 +49,12 @@ export default function Hero() {
             }}
           >
             {'Get your free game plan '}
-            <span className="arr">↓</span>
+            <span className="arr"><Icon name="down" /></span>
           </a>
         </div>
       </div>
       <div className="hx-ticker">
-        <Marquee items={TICKER} speed={46} sep="●" />
+        <Marquee items={TICKER} speed={46} sep="dot" />
       </div>
     </section>
   );

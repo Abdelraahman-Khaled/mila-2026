@@ -400,8 +400,8 @@ video {
   --white: #fff;
   --mute-d: #c7c1c2;
   --mute-l: #4a4445;
-  --sans: var(--font-archivo), "Helvetica Neue", Arial, system-ui, sans-serif;
-  --mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
+  --sans: var(--font-nohemi), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: var(--font-nohemi), "Helvetica Neue", Arial, sans-serif;
   --ar: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
   --pad: clamp(20px, 4vw, 64px);
   --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
@@ -3337,8 +3337,8 @@ dialog.lb::backdrop {
   padding-top: clamp(56px, 7vw, 96px);
 }
 :root {
-  --serif: var(--font-inter-tight), var(--font-inter), "Helvetica Neue", Arial, sans-serif;
-  --body: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --serif: var(--font-clash), var(--font-nohemi), "Helvetica Neue", Arial, sans-serif;
+  --body: var(--font-nohemi), "Helvetica Neue", Arial, sans-serif;
   --ink: #181617;
   --ink-2: #221f20;
   --ink-3: #100e0f;
@@ -4583,6 +4583,40 @@ body {
   font-style: normal;
   color: #181617b3;
 }
+/* The count-up number renders a <span> inside <b>; keep it at the big
+   number style instead of picking up the label rule above. */
+.rgrid b span {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+/* Nothing in a page may widen the viewport (the skewing footer marquee and the
+   laptop base used to poke out a few px, letting the page pan sideways on phones).
+   `clip` (not `hidden`) keeps position: sticky working. */
+main {
+  overflow-x: clip;
+}
+/* The hero collage's unscoped .c1/.c3 rules (fixed widths, reduced opacity)
+   also matched the footer columns, squeezing "Talk" to ~100px and dimming it. */
+.ft .c1,
+.ft .c2,
+.ft .c3 {
+  width: auto;
+  opacity: 1;
+}
+.ft a[href^="tel:"] {
+  white-space: nowrap;
+}
+/* Sized so the widest value ("9,000+") fits its column. */
+.rgrid b {
+  font-size: clamp(2.2rem, 3.6vw, 3.8rem);
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .rgrid b {
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+  }
+}
 .gpsec {
   background:
     radial-gradient(
@@ -4669,7 +4703,13 @@ body {
   position: relative;
 }
 .gp-opts button:after {
-  content: "\2197";
+  /* ↗ drawn as an SVG mask (the site fonts have no arrow glyph) */
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8.5 7H17v8.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8.5 7H17v8.5'/%3E%3C/svg%3E") center / contain no-repeat;
   position: absolute;
   right: 18px;
   top: 18px;
@@ -4877,13 +4917,13 @@ body {
   }
 }
 :root {
-  --sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --sans: var(--font-nohemi), "Helvetica Neue", Arial, sans-serif;
 }
 .tagline,
 .tagline span,
 .tagline b {
   font-family:
-    var(--font-archivo),
+    var(--font-nohemi),
     Helvetica Neue,
     Arial,
     sans-serif;
@@ -5463,3 +5503,326 @@ body {
 [data-intro="done"] .intro {
   display: none;
 }
+
+/* ---- Contact page (dark redesign: ink + ivory, red only as accent) ---- */
+.ct-hero {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: clamp(80px, 10vw, 140px);
+  background:
+    radial-gradient(60% 50% at 88% 0%, rgba(238, 45, 33, 0.16), transparent 70%),
+    var(--ink);
+}
+.ct-head .d1 em {
+  color: var(--red);
+}
+.ct-head .lede {
+  color: var(--mute-d);
+  margin-top: 28px;
+}
+.ct-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+.ct-steps {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 5vw, 64px);
+}
+.ct-step {
+  border: 0;
+  border-top: 1px solid var(--line-d);
+  padding-top: 28px;
+  min-width: 0;
+}
+.ct-step legend {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 0;
+  float: left;
+  width: 100%;
+}
+.ct-num {
+  font: 400 14px/1 var(--mono);
+  color: var(--red);
+  letter-spacing: 0.04em;
+}
+.ct-step .d3 {
+  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+  color: var(--ivory);
+}
+.ct-opts {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 22px;
+}
+.ct-opts button {
+  position: relative;
+  padding: 12px 18px;
+  border: 1px solid var(--line-d);
+  border-radius: 999px;
+  background: rgba(239, 234, 228, 0.03);
+  color: var(--ivory);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s,
+    padding 0.2s var(--ease);
+}
+.ct-opts button:hover {
+  border-color: rgba(239, 234, 228, 0.5);
+  background: rgba(239, 234, 228, 0.07);
+}
+.ct-opts button[aria-pressed="true"] {
+  border-color: var(--red);
+  background: rgba(238, 45, 33, 0.14);
+  color: #fff;
+  padding-left: 34px;
+}
+.ct-opts button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 4px rgba(238, 45, 33, 0.25);
+}
+.ct-brief {
+  position: sticky;
+  top: calc(var(--head) + 30px);
+  background: var(--ink-2);
+  border: 1px solid var(--line-d);
+  border-top: 2px solid var(--red);
+  padding: clamp(22px, 2.4vw, 32px);
+  box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.9);
+}
+.ct-brief-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-d);
+}
+.ct-brief-top .mono {
+  color: var(--ivory);
+}
+.ct-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute-d);
+}
+.ct-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mute-d);
+  transition: background 0.3s;
+}
+.ct-status.on {
+  color: var(--ivory);
+}
+.ct-status.on::before {
+  background: #4cc38a;
+  box-shadow: 0 0 0 3px rgba(76, 195, 138, 0.22);
+}
+.ct-brief pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 14.5px/1.65 var(--mono);
+  color: #d9d3cf;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line-d);
+  padding: 18px;
+  margin-block: 20px;
+}
+.ct-send {
+  width: 100%;
+  justify-content: space-between;
+}
+.ct-note {
+  margin-top: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--mute-d);
+}
+.ct-direct {
+  padding-block: clamp(64px, 8vw, 110px);
+  border-top: 1px solid var(--line-d);
+}
+.ct-label {
+  color: var(--mute-d);
+  margin-bottom: 26px;
+}
+.ct-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line-d);
+  border: 1px solid var(--line-d);
+}
+.ct-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--ink-3);
+  text-decoration: none;
+  transition: background 0.25s;
+}
+.ct-card .mono {
+  color: var(--mute-d);
+  font-size: 12.5px;
+}
+.ct-card strong {
+  font: 600 clamp(1.3rem, 2vw, 1.9rem)/1.15 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--ivory);
+  overflow-wrap: anywhere;
+}
+.ct-card .arr {
+  position: absolute;
+  top: clamp(24px, 3vw, 40px);
+  right: clamp(24px, 3vw, 40px);
+  color: var(--red);
+  transition: transform 0.3s var(--ease);
+}
+a.ct-card:hover {
+  background: var(--ink-2);
+}
+a.ct-card:hover .arr {
+  transform: translate(4px, -4px);
+}
+.ct-where ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ivory);
+}
+.ct-base {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 13.5px;
+  color: var(--mute-d);
+}
+@media (max-width: 960px) {
+  .ct-composer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ct-brief {
+    position: static;
+  }
+  .ct-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .ct-opts button {
+    font-size: 14.5px;
+    padding: 10px 14px;
+  }
+  .ct-opts button[aria-pressed="true"] {
+    padding-left: 30px;
+  }
+  .ct-opts button[aria-pressed="true"]::before {
+    left: 12px;
+  }
+}
+
+/* ---- Clash Display tuning ----
+   The heading letter-spacing above was tuned for the narrow Inter Tight
+   (down to -0.065em). Clash Display is wider, so the same values made
+   letters collide and word spaces vanish. These keep the tight look. */
+.hk-title,
+.hx-title {
+  letter-spacing: -0.02em;
+}
+.d1 {
+  letter-spacing: -0.02em;
+}
+.d2 {
+  letter-spacing: -0.015em;
+}
+.d3 {
+  letter-spacing: -0.01em;
+}
+.wipe span,
+.intro-n,
+.mq.huge .mq-item,
+.mq.names .mq-item,
+.swords,
+.rgrid b,
+.bignum,
+.metrics b,
+.funnel b,
+.facts-big b,
+.ins .lead h3 {
+  letter-spacing: -0.015em;
+}
+.btile-t h3,
+.gcard h3,
+.record h3,
+.svrow h3,
+.ins .side h3,
+.art-body h2,
+.post-t h3,
+.lines a,
+.prow b,
+.ptxt .big,
+.irow h3 {
+  letter-spacing: -0.01em;
+}
+.movelist button b,
+.vlist button b,
+.pres,
+.gp-opts button,
+.gp-grid .big,
+.tgt span,
+.tgt.dk span,
+.ct-card strong {
+  letter-spacing: -0.005em;
+}
+
+
+/* ---- Nohemi tuning ----
+   Nohemi's word space is narrow; open it slightly in running text. */
+body {
+  word-spacing: 0.06em;
+}
+.lede,
+.hx-sub {
+  letter-spacing: 0;
+}
+
+/* ---- Icons ----
+   Symbols (↗ ↓ ← → ↺ ✓ ✕ ✦ ●) are inline SVGs (components/Icon.jsx), so the
+   whole site renders with Nohemi + Clash Display only. 1em = sits like a glyph. */
+.ic {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex: none;
+}
+

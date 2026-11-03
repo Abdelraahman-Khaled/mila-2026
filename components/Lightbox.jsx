@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import Img from './Img';
+import Icon from './Icon';
 
 const LightboxContext = createContext(() => {});
 
@@ -35,16 +36,16 @@ export default function LightboxProvider({ children }) {
         }}
       >
         <button className="x" onClick={() => dialog.current.close()} aria-label="Close">
-          ✕
+          <Icon name="close" />
         </button>
         {state.items.length > 1 && (
           <button className="pv" onClick={() => step(-1)} aria-label="Previous image">
-            ←
+            <Icon name="left" />
           </button>
         )}
         {state.items.length > 1 && (
           <button className="nx" onClick={() => step(1)} aria-label="Next image">
-            →
+            <Icon name="right" />
           </button>
         )}
         <figure>

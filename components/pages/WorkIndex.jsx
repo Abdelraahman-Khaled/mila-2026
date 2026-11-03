@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from '@/components/Link';
 import Stage from '@/components/mockups/Stage';
 import { PROJECTS, SECTORS, SERVICES, SLOTS, getSector } from '@/lib/data';
+import Icon from '@/components/Icon';
 
 const sectorFrom = (pathname) => {
   const [, work, sector, id] = (pathname || '').split('/');
@@ -89,7 +90,7 @@ export default function WorkIndex() {
                       <h3>{p.short}</h3>
                     </div>
                     <span className="mono" style={{ color: 'var(--red)' }}>
-                      Open ↗
+                      Open <Icon name="ne" />
                     </span>
                     <p className="gres">
                       {p.big ? (

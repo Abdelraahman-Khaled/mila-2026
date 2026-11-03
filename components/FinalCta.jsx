@@ -2,11 +2,12 @@ import Link from './Link';
 import Tagline from './Tagline';
 import Marquee from './motion/Marquee';
 import { CONTACT } from '@/lib/data';
+import Icon from '@/components/Icon';
 
 export default function FinalCta() {
   return (
     <section className="env-red fin-wrap" aria-labelledby="h-fin">
-      <Marquee className="huge fin-mq" items={["Let's make your move", "Let's make your move"]} speed={30} sep="✦" />
+      <Marquee className="huge fin-mq" items={["Let's make your move", "Let's make your move"]} speed={30} sep="spark" />
       <div className="wrap fin">
         <div>
           <p className="mono" style={{ marginBottom: 22 }}>
@@ -28,7 +29,7 @@ export default function FinalCta() {
         <div className="fin-foot">
           <Link to="/contact" className="btn">
             {'Write a brief in 30 seconds '}
-            <span className="arr">↗</span>
+            <span className="arr"><Icon name="ne" /></span>
           </Link>
           <Tagline />
         </div>

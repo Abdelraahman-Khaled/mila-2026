@@ -5,6 +5,7 @@ import Phone from '@/components/mockups/Phone';
 import Stage from '@/components/mockups/Stage';
 import { ProofShot, SocialGrid } from './CaseGallery';
 import { PROJECTS, getSector, getService } from '@/lib/data';
+import Icon from '@/components/Icon';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -125,8 +126,7 @@ export default function CaseStudy({ project: t }) {
               <p className="mono">
                 <span>Website · live site screenshot</span>
                 <a href={t.web[0].href} {...ext}>
-                  {t.web[0].url}
-                  {' ↗'}
+                  {t.web[0].url} <Icon name="ne" />
                 </a>
               </p>
               <div style={{ maxWidth: 1000, margin: '0 auto' }}>
@@ -233,12 +233,12 @@ export default function CaseStudy({ project: t }) {
             <div style={{ gridColumn: '9 / span 4', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
               {t.links.map((l) => (
                 <a key={l.href} className="tlink" href={l.href} {...ext}>
-                  {l.l} <span className="arr">↗</span>
+                  {l.l} <span className="arr"><Icon name="ne" /></span>
                 </a>
               ))}
               <Link to="/contact" className="btn" style={{ marginTop: 10 }}>
                 {'Play a similar move '}
-                <span className="arr">↗</span>
+                <span className="arr"><Icon name="ne" /></span>
               </Link>
             </div>
           </div>
@@ -253,8 +253,7 @@ export default function CaseStudy({ project: t }) {
               {getSector(next.sector).name}
             </p>
             <h2 className="d1">
-              {next.short}
-              {' →'}
+              {next.short} <Icon name="right" />
             </h2>
           </Link>
         </div>

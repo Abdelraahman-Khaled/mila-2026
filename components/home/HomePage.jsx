@@ -15,6 +15,7 @@ import PovKnight from './PovKnight';
 import GamesViewer from './GamesViewer';
 import { ARTICLES, PROJECTS, SECTORS, SLOTS } from '@/lib/data';
 import { CLIENT_COUNT, PARTNER_LOGOS } from '@/lib/clients';
+import Icon from '@/components/Icon';
 
 const RESULTS = [
   ['177', '', 'keywords on Google page one', 'Dr. Al-Saigh'],
@@ -234,7 +235,7 @@ export default function HomePage() {
                 <p className="mono mute">Sample articles for this prototype.</p>
                 <Link to="/playbook" className="tlink">
                   {'Read the playbook '}
-                  <span className="arr">↗</span>
+                  <span className="arr"><Icon name="ne" /></span>
                 </Link>
               </div>
             </header>
