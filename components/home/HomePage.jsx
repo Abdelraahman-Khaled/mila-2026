@@ -49,7 +49,7 @@ export default function HomePage() {
           <div className="wrap pov2">
             <div>
               <p className="mono">Point of view</p>
-              <SplitText as="h2" className="d2" text={'Others push pawns.\nWe play the knight.'} accent={[1]} />
+              <SplitText as="h2" className="d2" text={'Others push\npawns.\nWe play the knight.'} accent={[2]} />
               <p className="lede mute" style={{ marginTop: 28 }}>
                 More isn&apos;t a strategy. We find the one move that changes the outcome, then measure it the way your business does.
               </p>

@@ -48,9 +48,9 @@ export default function ApproachPage() {
             </p>
           </div>
           <div className="rv" style={{ gridColumn: '9 / span 4', marginTop: 100, '--d': '.2s' }}>
-            <b>Dubai</b>
+            <b>Riyadh</b>
             <p className="mono" style={{ marginTop: 10 }}>
-              Base · Meydan Free Zone
+              Base · Olaya District
             </p>
           </div>
         </div>

@@ -1912,7 +1912,7 @@ footer.ft {
 }
 .svrow {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 24px;
   padding-block: 28px;
   border-bottom: 1px solid var(--line-l);
@@ -1922,13 +1922,6 @@ footer.ft {
   font: 820 clamp(1.9rem, 3.6vw, 3.3rem)/0.95 var(--sans);
   font-stretch: 76%;
   font-variation-settings: "wdth" 76;
-}
-.svrow .for a {
-  display: inline-block;
-  margin: 0 14px 6px 0;
-  font-weight: 650;
-  text-decoration: none;
-  border-bottom: 2px solid var(--red);
 }
 .facts-big {
   display: grid;
@@ -5139,6 +5132,9 @@ main {
 }
 .pov2 .mono {
   margin-bottom: 22px;
+}
+.pov2 .split .ln:first-child {
+  white-space: nowrap;
 }
 .pvk-board {
   position: relative;
