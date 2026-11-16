@@ -4,12 +4,13 @@ import Laptop from '@/components/mockups/Laptop';
 import Phone from '@/components/mockups/Phone';
 import Stage from '@/components/mockups/Stage';
 import { ProofShot, SocialGrid } from './CaseGallery';
+import WorkGallery from './WorkGallery';
 import { PROJECTS, getSector, getService } from '@/lib/data';
 import Icon from '@/components/Icon';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
-export default function CaseStudy({ project: t }) {
+export default function CaseStudy({ project: t, media }) {
   const idx = PROJECTS.indexOf(t);
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
 
@@ -216,16 +217,6 @@ export default function CaseStudy({ project: t }) {
             </div>
           )}
 
-          <div className="evgroup">
-            <div className="pending">
-              <span className="mono">To add</span>
-              <p>
-                The business challenge and strategy behind this game aren&apos;t in the company profile yet. Add them before going
-                live.
-              </p>
-            </div>
-          </div>
-
           <div className="evgroup grid" style={{ rowGap: 24 }}>
             <p className="d3" style={{ gridColumn: '1 / span 7' }}>
               {t.relevance}
@@ -244,6 +235,20 @@ export default function CaseStudy({ project: t }) {
           </div>
         </div>
       </section>
+
+      {media?.collections?.length > 0 && (
+        <section className="sec env-paper" aria-labelledby="h-gal">
+          <div className="wrap">
+            <header className="shead">
+              <p className="mono">More from the board</p>
+              <h2 id="h-gal" className="d2">
+                The work itself.
+              </h2>
+            </header>
+            <WorkGallery name={t.short} collections={media.collections} />
+          </div>
+        </section>
+      )}
 
       <section className="env-red">
         <div className="wrap">

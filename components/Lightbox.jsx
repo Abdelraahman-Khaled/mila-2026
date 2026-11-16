@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import Img from './Img';
+import { CdnPicture } from './CdnMedia';
 import Icon from './Icon';
 
 const LightboxContext = createContext(() => {});
 
-/** open(items: {img, alt}[], index) */
+/** open(items: ({img, alt} | {media, alt})[], index) — `media` is a CDN image from lib/work/queries */
 export const useLightbox = () => useContext(LightboxContext);
 
 export default function LightboxProvider({ children }) {
@@ -49,7 +50,12 @@ export default function LightboxProvider({ children }) {
           </button>
         )}
         <figure>
-          {cur && <Img key={cur.img} name={cur.img} alt={cur.alt} />}
+          {cur &&
+            (cur.media ? (
+              <CdnPicture key={cur.media.id} media={cur.media} alt={cur.alt} loading="eager" sizes="100vw" />
+            ) : (
+              <Img key={cur.img} name={cur.img} alt={cur.alt} />
+            ))}
           {cur && (
             <figcaption className="mono">
               {cur.alt}

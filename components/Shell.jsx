@@ -46,7 +46,7 @@ export default function Shell({ children, footer }) {
   useLayoutEffect(() => {
     if (prevKey.current !== null && prevKey.current !== route.key) scrollTop(false);
     prevKey.current = route.key;
-    document.title = route.title;
+    if (route.title) document.title = route.title;
     if (route.desc) {
       let meta = document.querySelector('meta[name="description"]');
       if (!meta) {

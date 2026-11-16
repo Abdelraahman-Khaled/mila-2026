@@ -181,7 +181,7 @@ export default function HomePage() {
               <SplitText as="h2" className="d2" text={'Choose your\nboard.'} accent={[1]} />
             </header>
             <div className="boards">
-              {SECTORS.map((s) => {
+              {SECTORS.filter((s) => s.parent === 'healthcare').map((s) => {
                 const games = PROJECTS.filter((p) => p.sector === s.id);
                 return (
                   <Link key={s.id} to={'/work/sector/' + s.id} className="btile rv" data-cursor="Open">

@@ -5,3 +5,9 @@
 *.log
 .env*.local
 .vercel
+
+# work media: originals are too big for git/Vercel; processed output is local-only
+/public/work/
+/.media-out/
+/public/_cdn/
+.neon

@@ -1799,21 +1799,6 @@ footer.ft {
   font-weight: 600;
   padding-bottom: 6px;
 }
-.pending {
-  border: 2px dashed var(--line-l);
-  padding: 22px 24px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 24px;
-  align-items: baseline;
-}
-.env-ink .pending,
-.env-deep .pending {
-  border-color: var(--line-d);
-}
-.pending p {
-  grid-column: 2;
-}
 .evgroup {
   margin-top: clamp(70px, 9vw, 120px);
 }
@@ -5926,4 +5911,369 @@ body {
   .pgame-hint.on {
     color: var(--ivory);
   }
+}
+
+/* ---------- Work media from the CDN (database projects + case-study galleries) ---------- */
+.gcard .gimg.gcover {
+  padding: 0;
+  aspect-ratio: 16 / 10;
+}
+.gcard .gimg.gcover img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s var(--ease);
+}
+.gcard:hover .gimg.gcover img {
+  transform: scale(1.03);
+}
+.wp-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 82vh;
+  object-fit: contain;
+}
+.wcol + .wcol {
+  margin-top: clamp(48px, 6vw, 84px);
+}
+.wcol-h {
+  margin-bottom: 18px;
+  color: var(--mute-l);
+}
+/* Even grid: every row starts and ends on the same line. */
+.wgal {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 22px);
+  align-items: start;
+}
+.wgal-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: var(--paper-2);
+}
+/* Image tiles share one shape per collection (--ar, set in WorkGallery). */
+.wgal button.wgal-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ar, 4 / 5);
+  object-fit: cover;
+}
+@media (max-width: 860px) {
+  .wgal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Video player (work galleries) ---------- */
+.vp {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: #fff;
+  isolation: isolate;
+}
+.vp video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+}
+/* Fullscreen: plain black around the video. !important beats the inline
+   blur placeholder, which otherwise tiles across the screen. */
+.vp:fullscreen,
+.vp:fullscreen video {
+  background: #000 !important;
+}
+.vp:fullscreen video {
+  object-fit: contain;
+}
+.vp:-webkit-full-screen,
+.vp:-webkit-full-screen video {
+  background: #000 !important;
+}
+.vp:-webkit-full-screen video {
+  object-fit: contain;
+}
+/* Before first play: red square play button + duration tag */
+.vp-big {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease);
+}
+.vp-big svg {
+  width: 24px;
+  height: 24px;
+  margin-left: 3px;
+}
+.vp:hover .vp-big,
+.vp-big:focus-visible {
+  transform: scale(1.1);
+}
+.vp-dur {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 7px 12px;
+  background: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+/* While playing: control bar */
+.vp-bar {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 36px 12px 8px;
+  background: linear-gradient(to top, rgba(18, 16, 17, 0.88), transparent);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s var(--ease);
+  pointer-events: none;
+}
+.vp.is-active .vp-bar,
+.vp:focus-within .vp-bar {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.vp.is-playing:not(.is-active) {
+  cursor: none;
+}
+.vp-track {
+  position: relative;
+  height: 14px;
+  display: flex;
+  align-items: center;
+}
+.vp-track:before,
+.vp-buf,
+.vp-fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  transform-origin: left;
+  transition: height 0.2s;
+}
+.vp-track:before {
+  background: rgba(255, 255, 255, 0.22);
+}
+.vp-buf {
+  background: rgba(255, 255, 255, 0.35);
+  transform: scaleX(var(--b));
+}
+.vp-fill {
+  background: var(--red);
+  transform: scaleX(var(--p));
+}
+.vp-track:hover:before,
+.vp-track:hover .vp-buf,
+.vp-track:hover .vp-fill {
+  height: 5px;
+}
+.vp-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vp-track:focus-within {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.vp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.vp-row button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.vp-row button:hover,
+.vp-row button:focus-visible {
+  color: var(--red);
+}
+.vp-time {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #dcd8d7;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+.vp-push {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vp-big,
+  .vp-bar {
+    transition: none;
+  }
+}
+/* Volume: slider slides out next to the speaker on hover/focus (mouse devices). */
+.vp-vol {
+  display: flex;
+  align-items: center;
+}
+.vp-vol input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 16px;
+  margin: 0;
+  opacity: 0;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    width 0.3s var(--ease),
+    opacity 0.2s,
+    margin 0.3s var(--ease);
+}
+.vp-vol:hover input,
+.vp-vol:focus-within input {
+  width: 78px;
+  margin-right: 6px;
+  opacity: 1;
+}
+.vp-vol input::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(to right, #fff calc(var(--v) * 100%), rgba(255, 255, 255, 0.3) 0);
+}
+.vp-vol input::-moz-range-track {
+  height: 3px;
+  background: linear-gradient(to right, #fff calc(var(--v) * 100%), rgba(255, 255, 255, 0.3) 0);
+}
+.vp-vol input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.vp-vol input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.vp-vol input:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+/* Touch screens: phones control volume with hardware buttons (iOS ignores it). */
+@media (hover: none), (pointer: coarse) {
+  .vp-vol input {
+    display: none;
+  }
+  .vp-bar {
+    padding-inline: 6px;
+  }
+  .vp-row button {
+    width: 40px;
+    height: 40px;
+  }
+  /* No hover on touch: keep the bar visible while paused, tap video to toggle. */
+  .vp-track {
+    height: 20px;
+  }
+}
+/* Lightbox: the CDN <picture> wrapper must not break the img's fit-to-screen sizing. */
+.lb picture {
+  display: contents;
+}
+.lb picture img {
+  width: auto;
+  height: auto;
+  background-image: none !important; /* no blur placeholder around letterboxed images */
+}
+.lb picture source {
+  display: none; /* keep <source> tags out of the figure grid */
+}
+/* Video-only collections: one per row on phones so the controls fit. */
+@media (max-width: 520px) {
+  .wgal.wgal-videos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Wide images (banners): fill the row instead of shrinking into a third. */
+.wgal.wgal-wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+}
+/* Before play the poster fills the tile; once playing, show the whole frame
+   (the blurred placeholder fills any side space instead of black bars). */
+.vp.is-started video {
+  object-fit: contain;
+}
+/* Live blurred backdrop (canvas fed from the video, see VideoPlayer).
+   Grid tiles: fills the space around a video whose shape differs from the tile.
+   Fullscreen: stronger + darker so the edges stay calm and the video stays in front. */
+.vp-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.75) saturate(1.2);
+  transform: scale(1.15);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.vp.is-started .vp-bg {
+  opacity: 1;
+}
+.vp:fullscreen .vp-bg,
+.vp:-webkit-full-screen .vp-bg {
+  filter: blur(40px) brightness(0.6) saturate(1.2);
+  transform: scale(1.2);
+}
+.vp video {
+  position: relative;
+  z-index: 1;
+}
+.vp.is-started video {
+  background: transparent !important; /* let the live blur show through */
+}
+.vp-big,
+.vp-dur,
+.vp-bar {
+  z-index: 2;
 }

@@ -18,7 +18,7 @@ npm start        # serve the production build
 | URL | Page |
 | --- | --- |
 | `/` | Home |
-| `/work`, `/work/sector/[sector]` | Portfolio with sector + service filters |
+| `/work`, `/work/sector/[sector]` | Portfolio with sector filter |
 | `/work/[slug]` | Case study (7) |
 | `/services`, `/services/[problem]` | Services game (optionally opened on a problem) |
 | `/approach` | About / approach |
@@ -83,3 +83,42 @@ Works on Vercel or any Node host (`npm run build && npm start`). The image optim
 needs a server. For a purely static host, add `output: 'export'` and
 `images: { unoptimized: true }` to `next.config.mjs`; the site still works, but serves
 the original image files.
+
+## Work media backend
+
+Images and videos for `/work` live in Postgres + a CDN, not in the repo.
+
+```
+originals folder ──▶ media worker (ffmpeg) ──▶ R2 bucket ──▶ cdn.mila-knight.com
+ (public/work)        npm run media:sync        work/<slug>/<hash>/…
+                            │
+                            ▼
+                       Postgres (Neon) ◀── Next.js /api/work  (read-only, Vercel)
+```
+
+- **DB:** `db/schema.sql` — `work_projects` + `work_media` (status queue, variants as JSON). Only object keys are stored; URLs are built from `CDN_BASE_URL`.
+- **Worker:** `scripts/media/` — runs wherever ffmpeg is installed (your machine, VPS, `Dockerfile.media-worker`). Never on Vercel.
+  - Images → AVIF + WebP at 480/960/1600/2400 (no upscaling), blur placeholder. Transparent PNGs → WebP only.
+  - Videos → H.264 MP4 (faststart, ≤30fps) at 1920 + 960 long side, WebP posters.
+  - PDFs → uploaded as-is, imported **unpublished**.
+  - Files are content-hashed: re-running only processes new/changed files; duplicates are skipped.
+- **Folder layout:** `<Category>/<Client>/<any sub-folders>/file`. Sub-folders become `collection` ids (`فيديوهات` → `videos`, `كاروسيل` → `carousel`, …). Client folder → project slug via `scripts/media/work-map.json`.
+
+### Setup
+
+1. Copy `.env.example` → `.env.local` and fill in `DATABASE_URL`, the `S3_*` keys and `REVALIDATE_SECRET`.
+2. `npm run db:migrate`
+3. `npm run media:sync` (import + compress + upload). `-- -c 4` for more parallel workers.
+4. `npm run media:status` / `npm run media:retry`.
+5. On Vercel set `DATABASE_URL`, `CDN_BASE_URL`, `REVALIDATE_SECRET`.
+
+### API
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/work[?category=FMCG]` | projects with cover + media counts |
+| `GET /api/work/:slug` | project + `collections[{id, media[]}]` |
+| `POST /api/revalidate` (Bearer secret) | refreshes cached work data (worker calls it automatically) |
+
+Server components can skip HTTP and call `getWorkProjects()` / `getWorkProject(slug)` from `lib/work/queries.js`.
+Images come back as `{src, sources:[{type, srcSet}], width, height, blur}` (render with `<picture>`), videos as `{poster, sources:[{src, width, height}], duration}`.
