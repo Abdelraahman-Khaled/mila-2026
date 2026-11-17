@@ -11,3 +11,4 @@
 /.media-out/
 /public/_cdn/
 .neon
+.env
