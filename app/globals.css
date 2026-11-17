@@ -6277,3 +6277,8 @@ body {
 .vp-bar {
   z-index: 2;
 }
+
+/* CDN uploads inside the curated social grid */
+.socgrid .frame picture {
+  display: block;
+}

@@ -13,6 +13,11 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 export default function CaseStudy({ project: t, media }) {
   const idx = PROJECTS.indexOf(t);
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
+  // CDN uploads join the curated sections: images into the social grid, videos below it.
+  const all = media?.collections?.flatMap((c) => c.media) ?? [];
+  const images = all.filter((m) => m.kind === 'image');
+  const videos = all.filter((m) => m.kind === 'video');
+  const designs = (t.social?.length || 0) + images.length;
 
   return (
     <>
@@ -136,16 +141,26 @@ export default function CaseStudy({ project: t, media }) {
             </div>
           )}
 
-          {t.social && (
+          {designs > 0 && (
             <div className="evgroup">
               <p className="mono">
                 <span>Social media designs</span>
                 <span>
-                  {t.social.length}
+                  {designs}
                   {' selected · click to enlarge'}
                 </span>
               </p>
-              <SocialGrid short={t.short} social={t.social} />
+              <SocialGrid short={t.short} social={t.social} media={images} />
+            </div>
+          )}
+
+          {videos.length > 0 && (
+            <div className="evgroup">
+              <p className="mono">
+                <span>Videos</span>
+                <span>{videos.length}</span>
+              </p>
+              <WorkGallery name={t.short} collections={[{ id: 'videos', media: videos }]} />
             </div>
           )}
 
@@ -235,20 +250,6 @@ export default function CaseStudy({ project: t, media }) {
           </div>
         </div>
       </section>
-
-      {media?.collections?.length > 0 && (
-        <section className="sec env-paper" aria-labelledby="h-gal">
-          <div className="wrap">
-            <header className="shead">
-              <p className="mono">More from the board</p>
-              <h2 id="h-gal" className="d2">
-                The work itself.
-              </h2>
-            </header>
-            <WorkGallery name={t.short} collections={media.collections} />
-          </div>
-        </section>
-      )}
 
       <section className="env-red">
         <div className="wrap">

@@ -1,24 +1,30 @@
 'use client';
 
 import Img from '@/components/Img';
+import { CdnPicture } from '@/components/CdnMedia';
 import { useLightbox } from '@/components/Lightbox';
 
-/** Social designs grid; each opens the lightbox (with prev/next). */
-export function SocialGrid({ short, social }) {
+/** Social designs grid: the curated designs plus the CDN uploads, one list in the lightbox. */
+export function SocialGrid({ short, social = [], media = [] }) {
   const open = useLightbox();
-  const items = social.map((img) => ({ img, alt: short + ' · social design' }));
+  const alt = short + ' · social design';
+  const items = [...social.map((img) => ({ img, alt })), ...media.map((m) => ({ media: m, alt }))];
   return (
     <div className="socgrid">
-      {social.map((img, i) => (
+      {items.map((it, i) => (
         <button
-          key={img}
+          key={it.img || it.media.id}
           type="button"
           className="frame zoomable rv"
-          style={{ '--d': i * 0.06 + 's' }}
+          style={{ '--d': Math.min(i, 8) * 0.06 + 's' }}
           onClick={() => open(items, i)}
           aria-label={'Enlarge: ' + short + ' social design ' + (i + 1)}
         >
-          <Img name={img} alt={short + ' social design ' + (i + 1)} loading="lazy" sizes="(max-width: 860px) 50vw, 25vw" />
+          {it.img ? (
+            <Img name={it.img} alt={short + ' social design ' + (i + 1)} loading="lazy" sizes="(max-width: 860px) 50vw, 25vw" />
+          ) : (
+            <CdnPicture media={it.media} alt={short + ' social design ' + (i + 1)} sizes="(max-width: 860px) 50vw, 25vw" />
+          )}
         </button>
       ))}
     </div>
