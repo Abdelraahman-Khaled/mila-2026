@@ -20,6 +20,14 @@ const nextConfig = {
       { source: '/insights/:slug', destination: '/playbook/:slug', permanent: true },
     ];
   },
+  async rewrites() {
+    // Work media lives in a public bucket (Neon Object Storage). Serving it
+    // through /media keeps URLs on the site's own domain and lets Vercel's
+    // CDN cache each file (they're immutable), so the bucket is hit once.
+    // MEDIA_ORIGIN = "<AWS_ENDPOINT_URL_S3>/<bucket>", e.g. https://…/work-media
+    const origin = process.env.MEDIA_ORIGIN?.replace(/\/+$/, '');
+    return origin ? [{ source: '/media/:path*', destination: `${origin}/:path*` }] : [];
+  },
   async headers() {
     return [
       {

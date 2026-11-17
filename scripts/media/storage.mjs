@@ -3,7 +3,9 @@ import { copyFile, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-const CACHE = 'public, max-age=31536000, immutable';
+// Keys are content-addressed, so every file can be cached forever.
+// s-maxage lets a CDN/proxy in front (e.g. Vercel's /media rewrite) cache it too.
+const CACHE = 'public, max-age=31536000, s-maxage=31536000, immutable';
 
 const CONTENT_TYPES = {
   '.webp': 'image/webp',
@@ -41,23 +43,35 @@ function localStorage() {
   };
 }
 
+// S3_* wins; otherwise fall back to the AWS-standard vars that `neon env pull`
+// writes for Neon Object Storage (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, ...).
+export function s3Config() {
+  const e = process.env;
+  return {
+    endpoint: e.S3_ENDPOINT || e.AWS_ENDPOINT_URL_S3,
+    region: e.S3_REGION || e.AWS_REGION || 'auto',
+    bucket: e.S3_BUCKET,
+    accessKeyId: e.S3_ACCESS_KEY_ID || e.AWS_ACCESS_KEY_ID,
+    secretAccessKey: e.S3_SECRET_ACCESS_KEY || e.AWS_SECRET_ACCESS_KEY,
+  };
+}
+
 async function s3Storage() {
-  const { S3Client, PutObjectCommand, GetObjectCommand } = await import('@aws-sdk/client-s3');
-  for (const k of ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) {
-    if (!process.env[k]) throw new Error(`${k} is not set (required for STORAGE_DRIVER=s3)`);
+  const { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } = await import('@aws-sdk/client-s3');
+  const cfg = s3Config();
+  for (const [k, v] of Object.entries(cfg)) {
+    if (!v) throw new Error(`S3 ${k} is not set (S3_* or AWS_* env vars, required for STORAGE_DRIVER=s3)`);
   }
-  const bucket = process.env.S3_BUCKET;
+  const bucket = cfg.bucket;
   const client = new S3Client({
-    region: process.env.S3_REGION || 'auto',
-    endpoint: process.env.S3_ENDPOINT,
-    credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
-    },
+    region: cfg.region,
+    endpoint: cfg.endpoint,
+    forcePathStyle: true, // required by Neon; also fine for R2/MinIO
+    credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
   });
 
   return {
-    name: `s3 (${bucket})`,
+    name: `s3 (${bucket} @ ${new URL(cfg.endpoint).host})`,
     async put(key, file) {
       await client.send(
         new PutObjectCommand({
@@ -73,6 +87,15 @@ async function s3Storage() {
     async download(key, dest) {
       const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
       await pipeline(res.Body, createWriteStream(dest));
+    },
+    /** Size in bytes of an existing object, or null if it isn't there. */
+    async size(key) {
+      try {
+        return (await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))).ContentLength ?? null;
+      } catch (err) {
+        if (err?.$metadata?.httpStatusCode === 404 || err?.name === 'NotFound') return null;
+        throw err;
+      }
     },
   };
 }
