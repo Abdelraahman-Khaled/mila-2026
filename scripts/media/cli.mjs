@@ -26,7 +26,7 @@ const flag = (names, fallback) => {
   return i >= 0 ? args.splice(i, 2)[1] : fallback;
 };
 const concurrency = Number(flag(['-c', '--concurrency'], process.env.MEDIA_CONCURRENCY || 2));
-const sourceDir = path.resolve(ROOT, args[0] || process.env.MEDIA_SOURCE_DIR || 'public/work');
+const sourceDir = path.resolve(ROOT, args[0] || process.env.MEDIA_SOURCE_DIR || 'public/our-work-complete');
 
 if (!process.env.DATABASE_URL) {
   console.error('DATABASE_URL is not set. Put it in .env.local (see .env.example).');
@@ -97,23 +97,46 @@ async function main() {
         .map((e) => path.join(e.parentPath ?? e.path, e.name));
       console.log(`pushing ${files.length} files from ${dir} -> ${storage.name}`);
       let up = 0, skip = 0, bytes = 0, i = 0;
+      const failed = [];
+      // One file failing (e.g. a timeout on a big video) must not stop the rest; retry it a few times.
+      const pushOne = async (file, key, size) => {
+        for (let attempt = 1; ; attempt++) {
+          try {
+            if ((await storage.size(key)) === size) return false;
+            await storage.put(key, file);
+            return true;
+          } catch (err) {
+            if (attempt >= 3) throw err;
+            await new Promise((r) => setTimeout(r, 2000 * attempt));
+          }
+        }
+      };
       const worker = async () => {
         while (i < files.length) {
           const file = files[i++];
           const key = path.relative(dir, file).split(path.sep).join('/');
           const { size } = await stat(file);
-          if ((await storage.size(key)) === size) {
-            skip++;
+          try {
+            if (!(await pushOne(file, key, size))) {
+              skip++;
+              continue;
+            }
+          } catch (err) {
+            failed.push(key);
+            console.error(`  FAIL ${key}: ${err.name || ''} ${err.message}`);
             continue;
           }
-          await storage.put(key, file);
           up++;
           bytes += size;
           if (up % 25 === 0) console.log(`  ${up} uploaded (${(bytes / 1048576).toFixed(0)} MB)…`);
         }
       };
       await Promise.all(Array.from({ length: Math.max(concurrency, 6) }, worker));
-      console.log({ uploaded: up, skipped: skip, mb: +(bytes / 1048576).toFixed(1) });
+      console.log({ uploaded: up, skipped: skip, failed: failed.length, mb: +(bytes / 1048576).toFixed(1) });
+      if (failed.length) {
+        console.error('Some files did not upload; run `npm run media:push` again.');
+        process.exitCode = 1;
+      }
       break;
     }
     case 'retry': {

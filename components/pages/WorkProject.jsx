@@ -72,7 +72,7 @@ export default function WorkProject({ project: p, next }) {
         <section className="env-red">
           <div className="wrap">
             <Link to={'/work/' + next.slug} className="next">
-              <p className="mono">{'Next game · ' + (getSector(next.sector)?.name || next.category)}</p>
+              <p className="mono">{'Next game' + (next.label ? ' · ' + next.label : '')}</p>
               <h2 className="d1">
                 {next.name} <Icon name="right" />
               </h2>

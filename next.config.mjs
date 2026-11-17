@@ -18,6 +18,8 @@ const nextConfig = {
     return [
       { source: '/insights', destination: '/playbook', permanent: true },
       { source: '/insights/:slug', destination: '/playbook/:slug', permanent: true },
+      // The Dr. Ahmed Alghamdi uploads belong to the Qawam case study.
+      { source: '/work/dr-elghamdi', destination: '/work/qawam', permanent: true },
     ];
   },
   async rewrites() {

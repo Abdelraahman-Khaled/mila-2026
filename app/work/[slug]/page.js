@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import CaseStudy from '@/components/pages/CaseStudy';
 import WorkProject from '@/components/pages/WorkProject';
-import { PROJECTS, getProject } from '@/lib/data';
+import { PROJECTS, getProject, getSector } from '@/lib/data';
 import { routeMetadata } from '@/lib/routes';
 import { safeWorkProject, safeWorkProjects } from '@/lib/work/queries';
 
@@ -27,17 +27,25 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// "Next game" follows the /work page order: written case studies, then the
+// database-only projects, looping back to the start.
+async function nextGame(slug) {
+  const extra = (await safeWorkProjects()).filter((p) => !getProject(p.slug));
+  const order = [
+    ...PROJECTS.map((p) => ({ slug: p.slug, name: p.short, label: getSector(p.sector)?.name })),
+    ...extra.map((p) => ({ slug: p.slug, name: p.name, label: getSector(p.sector)?.name || p.category })),
+  ];
+  const i = order.findIndex((p) => p.slug === slug);
+  return order.length > 1 ? order[(i + 1) % order.length] : null;
+}
+
 export default async function Page({ params }) {
   const { slug } = await params;
   const written = getProject(slug);
   const media = await safeWorkProject(slug);
+  if (!written && !media) notFound();
 
-  if (written) return <CaseStudy project={written} media={media} />;
-  if (!media) notFound();
-
-  const all = await safeWorkProjects();
-  const extra = all.filter((p) => !getProject(p.slug));
-  const i = extra.findIndex((p) => p.slug === slug);
-  const next = extra.length > 1 ? extra[(i + 1) % extra.length] : null;
+  const next = await nextGame(slug);
+  if (written) return <CaseStudy project={written} media={media} next={next} />;
   return <WorkProject project={media} next={next} />;
 }

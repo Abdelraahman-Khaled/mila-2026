@@ -1,18 +1,85 @@
 {
-  "$comment": "Folder (Category/Client) -> project fields. Unlisted folders get a slug from their name. Applied on first import only; edit the DB (or later the dashboard) afterwards.",
-  "Branding/Abdulwahid Motors": { "slug": "abdulwahid-motors", "name": "Abdulwahid Motors", "sector": "branding" },
-  "Branding/Asadiq": { "slug": "alsadq", "name": "AlSadq", "nameAr": "الصادق", "sector": "branding" },
-  "Branding/Versatie": { "slug": "versatile", "name": "Versatile", "sector": "branding" },
-  "F&B/C&B": { "slug": "c-and-b", "name": "C&B" },
-  "FMCG/PaperMints": { "slug": "papermints", "name": "PaperMints" },
-  "FMCG/Permanent Care": { "slug": "permanent-care", "name": "Permanent Care" },
-  "FMCG/TBA": { "slug": "tba", "name": "TBA" },
-  "Medical/dr ahmed eLghamdi": { "slug": "dr-elghamdi", "name": "Dr. Ahmed Elghamdi" },
-  "Medical/Dr Saigh": { "slug": "dr-alsaigh", "name": "Dr. Abdulrahman Al-Saigh", "sector": "bariatric" },
-  "Medical/Dr.Mohamed Balhareth": { "slug": "dr-balhareth", "name": "Dr. Mohamed Balhareth", "sector": "msk" },
-  "Medical/Dr.Munifi": { "slug": "dr-almunifi", "name": "Dr. Abdullah Almunifi", "sector": "bariatric" },
-  "Medical/NeuSkin": { "slug": "neuskin", "name": "NeuSkin", "sector": "aesthetics" },
-  "Medical/ReMedium": { "slug": "remedium", "name": "ReMedium", "sector": "aesthetics" },
-  "Medical/الاختصاصي": { "slug": "alekhtisasi", "name": "Al-Ekhtisasi", "nameAr": "الاختصاصي" },
-  "Tech/Beyond Technology": { "slug": "beyond-technology", "name": "Beyond Technology" }
+  "$comment": "Folder (Category/Client) -> project fields. Unlisted folders get a slug from their name. Applied on first import only; edit the DB (or later the dashboard) afterwards. $skip: duplicate files (same image as another file or as a case-study design) to leave out.",
+  "Branding/Abdulwahid Motors": {
+    "slug": "abdulwahid-motors",
+    "name": "Abdulwahid Motors",
+    "sector": "branding"
+  },
+  "Branding/Asadiq": {
+    "slug": "alsadq",
+    "name": "AlSadq",
+    "nameAr": "الصادق",
+    "sector": "branding"
+  },
+  "Branding/Versatie": {
+    "slug": "versatile",
+    "name": "Versatile",
+    "sector": "branding"
+  },
+  "F&B/C&B": {
+    "slug": "c-and-b",
+    "name": "C&B"
+  },
+  "FMCG/PaperMints": {
+    "slug": "papermints",
+    "name": "PaperMints"
+  },
+  "FMCG/Permanent Care": {
+    "slug": "permanent-care",
+    "name": "Permanent Care"
+  },
+  "FMCG/TBA": {
+    "slug": "tba",
+    "name": "TBA"
+  },
+  "Medical/dr ahmed eLghamdi": {
+    "slug": "qawam",
+    "name": "Qawam · Dr. Ahmed Alghamdi",
+    "sector": "msk"
+  },
+  "Medical/Dr Saigh": {
+    "slug": "dr-alsaigh",
+    "name": "Dr. Abdulrahman Al-Saigh",
+    "sector": "bariatric"
+  },
+  "Medical/Dr.Mohamed Balhareth": {
+    "slug": "dr-balhareth",
+    "name": "Dr. Mohamed Balhareth",
+    "sector": "msk"
+  },
+  "Medical/Dr.Munifi": {
+    "slug": "dr-almunifi",
+    "name": "Dr. Abdullah Almunifi",
+    "sector": "bariatric"
+  },
+  "Medical/NeuSkin": {
+    "slug": "neuskin",
+    "name": "NeuSkin",
+    "sector": "aesthetics"
+  },
+  "Medical/ReMedium": {
+    "slug": "remedium",
+    "name": "ReMedium",
+    "sector": "aesthetics"
+  },
+  "Medical/الاختصاصي": {
+    "slug": "alekhtisasi",
+    "name": "Al-Ekhtisasi",
+    "nameAr": "الاختصاصي"
+  },
+  "Tech/Beyond Technology": {
+    "slug": "beyond-technology",
+    "name": "Beyond Technology"
+  },
+  "Furniture/Sofa Studio": {
+    "slug": "sofa-studio",
+    "name": "Sofa Studio"
+  },
+  "$skip": [
+    "Branding/Abdulwahid Motors/AbdulWahid-branding-website/AbdulWahid-thumbnail.jpg",
+    "Branding/Asadiq/AlSadq-from-file-only/AlSadq-thumbnail.jpg",
+    "Branding/Versatie/Versatile-branding-website/Versatile-thumbnail.jpg",
+    "Medical/Dr.Mohamed Balhareth/تصاميم/5 (10).png",
+    "Medical/ReMedium/تصاميم/2 (18).png"
+  ]
 }

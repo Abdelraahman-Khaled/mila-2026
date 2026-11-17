@@ -8,6 +8,7 @@
 
 # work media: originals are too big for git/Vercel; processed output is local-only
 /public/work/
+/public/our-work-complete/
 /.media-out/
 /public/_cdn/
 .neon

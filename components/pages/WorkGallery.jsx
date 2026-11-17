@@ -15,6 +15,7 @@ const LABELS = {
   'id-cards': 'ID cards',
   countdown: 'Countdown',
   'seamless-expo': 'Seamless expo',
+  'screen-videos': 'Screen videos',
 };
 
 const label = (id) =>

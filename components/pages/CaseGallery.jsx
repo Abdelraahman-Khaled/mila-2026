@@ -3,14 +3,25 @@
 import Img from '@/components/Img';
 import { CdnPicture } from '@/components/CdnMedia';
 import { useLightbox } from '@/components/Lightbox';
+import { asset } from '@/lib/assets';
 
-/** Social designs grid: the curated designs plus the CDN uploads, one list in the lightbox. */
+// Width / height of a design.
+const ratio = (it) => {
+  const d = it.img ? asset(it.img) : it.media;
+  return d?.width && d?.height ? d.width / d.height : 0.8;
+};
+
+/** Social designs grid: the curated designs plus the CDN uploads, one list in the lightbox.
+ *  Every tile has the same width and height: the most common design shape (median),
+ *  so designs of that shape show whole and the odd ones lose only a sliver (lightbox shows them in full). */
 export function SocialGrid({ short, social = [], media = [] }) {
   const open = useLightbox();
   const alt = short + ' · social design';
   const items = [...social.map((img) => ({ img, alt })), ...media.map((m) => ({ media: m, alt }))];
+  const ratios = items.map(ratio).sort((a, b) => a - b);
+  const ar = ratios.length ? +ratios[Math.floor((ratios.length - 1) / 2)].toFixed(4) : 0.8;
   return (
-    <div className="socgrid">
+    <div className="socgrid" style={{ '--ar': ar }}>
       {items.map((it, i) => (
         <button
           key={it.img || it.media.id}

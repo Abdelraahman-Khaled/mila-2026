@@ -10,12 +10,14 @@ import Icon from '@/components/Icon';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
-export default function CaseStudy({ project: t, media }) {
+export default function CaseStudy({ project: t, media, next }) {
   const idx = PROJECTS.indexOf(t);
-  const next = PROJECTS[(idx + 1) % PROJECTS.length];
   // CDN uploads join the curated sections: images into the social grid, videos below it.
   const all = media?.collections?.flatMap((c) => c.media) ?? [];
-  const images = all.filter((m) => m.kind === 'image');
+  // Wide images (website screenshots, banners) get their own block instead of the portrait social grid.
+  const isWide = (m) => m.width && m.height && m.width / m.height > 1.2;
+  const images = all.filter((m) => m.kind === 'image' && !isWide(m));
+  const wide = all.filter((m) => m.kind === 'image' && isWide(m));
   const videos = all.filter((m) => m.kind === 'video');
   const designs = (t.social?.length || 0) + images.length;
 
@@ -154,6 +156,16 @@ export default function CaseStudy({ project: t, media }) {
             </div>
           )}
 
+          {wide.length > 0 && (
+            <div className="evgroup">
+              <p className="mono">
+                <span>Web &amp; banners</span>
+                <span>{wide.length}</span>
+              </p>
+              <WorkGallery name={t.short} collections={[{ id: 'wide', media: wide }]} />
+            </div>
+          )}
+
           {videos.length > 0 && (
             <div className="evgroup">
               <p className="mono">
@@ -164,7 +176,8 @@ export default function CaseStudy({ project: t, media }) {
             </div>
           )}
 
-          {t.video && (
+          {/* Google Drive links only when there are no playable uploads above */}
+          {t.video && !videos.length && (
             <div className="evgroup">
               <p className="mono">
                 <span>Video</span>
@@ -251,19 +264,18 @@ export default function CaseStudy({ project: t, media }) {
         </div>
       </section>
 
-      <section className="env-red">
-        <div className="wrap">
-          <Link to={'/work/' + next.slug} className="next">
-            <p className="mono">
-              {'Next game · '}
-              {getSector(next.sector).name}
-            </p>
-            <h2 className="d1">
-              {next.short} <Icon name="right" />
-            </h2>
-          </Link>
-        </div>
-      </section>
+      {next && (
+        <section className="env-red">
+          <div className="wrap">
+            <Link to={'/work/' + next.slug} className="next">
+              <p className="mono">{'Next game' + (next.label ? ' · ' + next.label : '')}</p>
+              <h2 className="d1">
+                {next.name} <Icon name="right" />
+              </h2>
+            </Link>
+          </div>
+        </section>
+      )}
     </>
   );
 }

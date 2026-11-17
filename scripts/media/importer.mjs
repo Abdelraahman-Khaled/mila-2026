@@ -29,6 +29,7 @@ const COLLECTIONS = {
   'posts': 'posts',
   'العد التنازلي': 'countdown',
   'تحضيرات معرض سيملس': 'seamless-expo',
+  'فيديوهات الشاشات': 'screen-videos',
 };
 
 export const slugify = (s) =>
@@ -84,16 +85,28 @@ async function loadMap() {
  */
 export async function importFolder(sql, sourceDir, { log = console.log } = {}) {
   const map = await loadMap();
+  // Files that look the same as another one (re-exports, thumbnails, designs the
+  // case study already shows): never imported, and hidden if imported before.
+  const ignore = new Set(map.$skip || []);
   const root = path.resolve(sourceDir);
   const files = await walk(root);
   const stats = { projects: 0, added: 0, changed: 0, unchanged: 0, duplicates: 0, skipped: 0 };
+
+  if (ignore.size) {
+    const hidden = await sql`
+      update work_media set published = false, updated_at = now()
+      where published and source_key in ${sql([...ignore].map((f) => `local:${f}`))}
+      returning source_key
+    `;
+    for (const r of hidden) log(`  hide  ${r.source_key.slice(6)}  (in $skip)`);
+  }
   const projectIds = new Map();
   const order = new Map();
 
   for (const full of files) {
     const rel = path.relative(root, full).split(path.sep);
     const kind = kindOf(full);
-    if (rel.length < 3 || !kind) {
+    if (rel.length < 3 || !kind || ignore.has(rel.join('/'))) {
       stats.skipped++;
       log(`  skip  ${rel.join('/')}`);
       continue;
