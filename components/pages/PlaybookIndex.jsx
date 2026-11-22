@@ -5,7 +5,7 @@ import PostCard from '@/components/PostCard';
 import Icon from '@/components/Icon';
 import { useT } from '@/components/lang';
 
-const PAGE = 9;
+const PAGE = 10;
 
 /** Playbook header + filterable article grid (FinalCta is rendered by the page). */
 export default function PlaybookIndex({ articles = [] }) {
