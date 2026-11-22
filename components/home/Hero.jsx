@@ -6,14 +6,18 @@ import Marquee from '@/components/motion/Marquee';
 import Rotator from '@/components/motion/Rotator';
 import SplitText from '@/components/motion/SplitText';
 import useParallax from '@/components/motion/useParallax';
-import { TICKER } from '@/lib/data';
+import { useContent, useT } from '@/components/lang';
 import { reducedMotion } from '@/lib/motion';
 import Icon from '@/components/Icon';
 
-const WORDS = ['SEO', 'Paid campaigns', 'Websites', 'Branding', 'Social media', 'Video'];
-
 export default function Hero() {
   const ref = useParallax();
+  const t = useT();
+  const { TICKER } = useContent();
+  const words = t(
+    ['SEO', 'Paid campaigns', 'Websites', 'Branding', 'Social media', 'Video'],
+    ['السيو', 'الحملات المدفوعة', 'المواقع', 'الهوية البصرية', 'السوشيال ميديا', 'الفيديو'],
+  );
   return (
     <section className="hk env-ink" ref={ref} aria-labelledby="h-hero">
       <div className="hk-streak" aria-hidden="true">
@@ -28,16 +32,16 @@ export default function Hero() {
         <circle cx="290" cy="150" r="6" />
       </svg>
       <div className="wrap hk-copy">
-        <p className="mono hx-eye">Marketing agency · KSA · UAE · UK</p>
-        <SplitText as="h1" className="hk-title" text={'Make the move\nthey never\nsaw coming.'} accent={[2]} />
+        <p className="mono hx-eye">{t('Marketing agency · KSA · UAE · UK', 'وكالة تسويق · السعودية · الإمارات · بريطانيا')}</p>
+        <SplitText as="h1" className="hk-title" text={t('Make the move\nthey never\nsaw coming.', 'العب النقلة\nاللي ما\nتوقعوها.')} accent={[2]} />
         <p className="hx-sub">
-          {"We're a marketing agency with a business mind. "}
-          <Rotator words={WORDS} />
-          {' built to move your numbers, not just your followers.'}
+          {t("We're a marketing agency with a business mind. ", 'وكالة تسويق بعقلية بزنس. ')}
+          <Rotator words={words} />
+          {t(' built to move your numbers, not just your followers.', ' تحرّك أرقامك، مو بس متابعينك.')}
         </p>
         <div className="hx-ctas">
-          <Link to="/work" className="btn" data-cursor="View">
-            {'See our work '}
+          <Link to="/work" className="btn" data-cursor={t('View', 'شوف')}>
+            {t('See our work ', 'شوف أعمالنا ')}
             <span className="arr"><Icon name="ne" /></span>
           </Link>
           <a
@@ -48,7 +52,7 @@ export default function Hero() {
               document.getElementById('plan')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
             }}
           >
-            {'Get your free game plan '}
+            {t('Get your free game plan ', 'خذ خطة لعبك المجانية ')}
             <span className="arr"><Icon name="down" /></span>
           </a>
         </div>

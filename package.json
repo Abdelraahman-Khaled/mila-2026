@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:migrate": "node --env-file-if-exists=.env.local scripts/media/cli.mjs migrate",
+    "db:migrate":"node --env-file-if-exists=.env.local scripts/media/cli.mjs migrate",
     "media:import": "node --env-file-if-exists=.env.local scripts/media/cli.mjs import",
     "media:process": "node --env-file-if-exists=.env.local scripts/media/cli.mjs process",
     "media:sync": "node --env-file-if-exists=.env.local scripts/media/cli.mjs sync",
@@ -21,6 +21,7 @@
     "next": "16.4.6",
     "postgres": "^3.4.9",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.2"
   }
 }

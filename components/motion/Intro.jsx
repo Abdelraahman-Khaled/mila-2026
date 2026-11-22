@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Img from '@/components/Img';
+import { useLang } from '@/components/lang';
 
 export const INTRO_KEY = 'mk-intro';
 
@@ -14,6 +15,7 @@ export const introScript = `try{if(sessionStorage.getItem("${INTRO_KEY}")==="1"|
 
 /** Loader: logo + 000→100 counter, then wipes up and away. Once per session. */
 export default function Intro() {
+  const lang = useLang();
   const [done, setDone] = useState(false);
   const ref = useRef(null);
   const counter = useRef(null);
@@ -63,7 +65,7 @@ export default function Intro() {
       <span className="intro-n" ref={counter}>
         000
       </span>
-      <span className="intro-t">Marketing. With A Business Mind.</span>
+      <span className="intro-t">{lang === 'ar' ? 'تسويق. بعقلية بزنس.' : 'Marketing. With A Business Mind.'}</span>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLang } from './lang';
 
 const fmt = (s) => {
   if (!Number.isFinite(s)) return '0:00';
@@ -40,6 +41,7 @@ let current = null;
  * Progress/time are written straight to the DOM so playback doesn't re-render React.
  */
 export default function VideoPlayer({ media: m, title, ratio }) {
+  const ar = useLang() === 'ar';
   const root = useRef(null);
   const video = useRef(null);
   const seek = useRef(null);
@@ -54,7 +56,7 @@ export default function VideoPlayer({ media: m, title, ratio }) {
   const [active, setActive] = useState(true); // controls visible
 
   const [hd, sd] = m.sources || [];
-  const label = title || m.alt || 'Video';
+  const label = title || m.alt || (ar ? 'فيديو' : 'Video');
 
   const paint = useCallback(() => {
     const v = video.current;
@@ -207,7 +209,7 @@ export default function VideoPlayer({ media: m, title, ratio }) {
 
       {!started && (
         <>
-          <button type="button" className="vp-big" onClick={toggle} aria-label={`Play: ${label}`}>
+          <button type="button" className="vp-big" onClick={toggle} aria-label={`${ar ? 'تشغيل' : 'Play'}: ${label}`}>
             <Glyph name="play" />
           </button>
           {m.duration ? <span className="vp-dur mono">{fmt(m.duration)}</span> : null}
@@ -227,18 +229,18 @@ export default function VideoPlayer({ media: m, title, ratio }) {
               step="1"
               defaultValue="0"
               onInput={onSeek}
-              aria-label="Seek"
+              aria-label={ar ? 'التقديم' : 'Seek'}
             />
           </div>
           <div className="vp-row">
-            <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+            <button type="button" onClick={toggle} aria-label={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : ar ? 'تشغيل' : 'Play'}>
               <Glyph name={playing ? 'pause' : 'play'} />
             </button>
             <span ref={time} className="vp-time mono">
               0:00 / {fmt(m.duration)}
             </span>
             <div className="vp-vol vp-push">
-              <button type="button" onClick={toggleMute} aria-label={muted || !volume ? 'Unmute' : 'Mute'}>
+              <button type="button" onClick={toggleMute} aria-label={muted || !volume ? (ar ? 'تشغيل الصوت' : 'Unmute') : ar ? 'كتم الصوت' : 'Mute'}>
                 <Glyph name={muted || !volume ? 'muted' : 'sound'} />
               </button>
               <input
@@ -248,11 +250,11 @@ export default function VideoPlayer({ media: m, title, ratio }) {
                 step="1"
                 value={muted ? 0 : Math.round(volume * 100)}
                 onChange={onVolume}
-                aria-label="Volume"
+                aria-label={ar ? 'مستوى الصوت' : 'Volume'}
                 style={{ '--v': muted ? 0 : volume }}
               />
             </div>
-            <button type="button" onClick={fullscreen} aria-label="Full screen">
+            <button type="button" onClick={fullscreen} aria-label={ar ? 'ملء الشاشة' : 'Full screen'}>
               <Glyph name="full" />
             </button>
           </div>

@@ -1,38 +1,42 @@
+'use client';
+
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import { CdnPicture } from '@/components/CdnMedia';
 import WorkGallery from './WorkGallery';
-import { getSector } from '@/lib/data';
-
-const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+import { useContent, useLang } from '@/components/lang';
+import { categoryName, tr } from '@/lib/i18n';
+import { mediaCounts } from './WorkIndex';
 
 /** Project page for work that lives only in the database (no written case study). */
 export default function WorkProject({ project: p, next }) {
-  const sector = getSector(p.sector);
-  const counts = [
-    p.counts.images && plural(p.counts.images, 'image'),
-    p.counts.videos && plural(p.counts.videos, 'video'),
-  ].filter(Boolean);
+  const lang = useLang();
+  const t = tr(lang);
+  const sector = useContent().getSector(p.sector);
+  const counts = mediaCounts(lang, p.counts);
+  const name = (lang === 'ar' && p.nameAr) || p.name;
+  // Second-language name under the title.
+  const altName = lang === 'ar' ? (p.nameAr ? p.name : null) : p.nameAr;
 
   return (
     <>
       <section className="env-ink case-hero">
         <div className="wrap">
           <p className="mono mute" style={{ marginBottom: 22 }}>
-            {sector ? <Link to={'/work/sector/' + sector.id}>{sector.name}</Link> : p.category}
-            {counts.length ? ' · ' + counts.join(' · ') : ''}
+            {sector ? <Link to={'/work/sector/' + sector.id}>{sector.name}</Link> : categoryName(lang, p.category)}
+            {counts ? ' · ' + counts : ''}
           </p>
           <div className="grid">
             <div className="t">
-              <h1 className="d2">{p.name}</h1>
-              {p.nameAr && (
-                <span className="ar" lang="ar">
-                  {p.nameAr}
+              <h1 className="d2">{name}</h1>
+              {altName && (
+                <span className="ar" lang={lang === 'ar' ? 'en' : 'ar'}>
+                  {altName}
                 </span>
               )}
             </div>
           </div>
-          {p.summary && (
+          {p.summary && lang !== 'ar' && (
             <p className="d3" style={{ marginTop: 28, maxWidth: '30ch' }}>
               {p.summary}
             </p>
@@ -51,15 +55,15 @@ export default function WorkProject({ project: p, next }) {
       <section className="sec env-paper" aria-labelledby="h-gal">
         <div className="wrap">
           <header className="shead">
-            <p className="mono">The work</p>
+            <p className="mono">{t('The work', 'الأعمال')}</p>
             <h2 id="h-gal" className="d2">
-              On the board.
+              {t('On the board.', 'على الرقعة.')}
             </h2>
           </header>
-          <WorkGallery name={p.name} collections={p.collections} />
+          <WorkGallery name={name} collections={p.collections} />
           <p style={{ marginTop: 'clamp(40px,6vw,80px)' }}>
             <Link to="/contact" className="btn">
-              {'Play a similar move '}
+              {t('Play a similar move ', 'العب نقلة مشابهة ')}
               <span className="arr">
                 <Icon name="ne" />
               </span>
@@ -72,7 +76,7 @@ export default function WorkProject({ project: p, next }) {
         <section className="env-red">
           <div className="wrap">
             <Link to={'/work/' + next.slug} className="next">
-              <p className="mono">{'Next game' + (next.label ? ' · ' + next.label : '')}</p>
+              <p className="mono">{t('Next game', 'اللعبة التالية') + (next.label ? ' · ' + next.label : '')}</p>
               <h2 className="d1">
                 {next.name} <Icon name="right" />
               </h2>

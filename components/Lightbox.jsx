@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import Img from './Img';
 import { CdnPicture } from './CdnMedia';
 import Icon from './Icon';
+import { useLang } from './lang';
 
 const LightboxContext = createContext(() => {});
 
@@ -13,6 +14,7 @@ export const useLightbox = () => useContext(LightboxContext);
 export default function LightboxProvider({ children }) {
   const dialog = useRef(null);
   const [state, setState] = useState({ items: [], i: 0 });
+  const ar = useLang() === 'ar';
 
   const open = useCallback((items, i) => {
     setState({ items, i });
@@ -27,25 +29,26 @@ export default function LightboxProvider({ children }) {
       <dialog
         ref={dialog}
         className="lb"
-        aria-label="Image viewer"
+        aria-label={ar ? 'عارض الصور' : 'Image viewer'}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') step(1);
-          if (e.key === 'ArrowLeft') step(-1);
+          // In RTL the next image is to the left.
+          if (e.key === 'ArrowRight') step(ar ? -1 : 1);
+          if (e.key === 'ArrowLeft') step(ar ? 1 : -1);
         }}
         onClick={(e) => {
           if (e.target === dialog.current || e.target.tagName === 'FIGURE') dialog.current.close();
         }}
       >
-        <button className="x" onClick={() => dialog.current.close()} aria-label="Close">
+        <button className="x" onClick={() => dialog.current.close()} aria-label={ar ? 'إغلاق' : 'Close'}>
           <Icon name="close" />
         </button>
         {state.items.length > 1 && (
-          <button className="pv" onClick={() => step(-1)} aria-label="Previous image">
+          <button className="pv" onClick={() => step(-1)} aria-label={ar ? 'الصورة السابقة' : 'Previous image'}>
             <Icon name="left" />
           </button>
         )}
         {state.items.length > 1 && (
-          <button className="nx" onClick={() => step(1)} aria-label="Next image">
+          <button className="nx" onClick={() => step(1)} aria-label={ar ? 'الصورة التالية' : 'Next image'}>
             <Icon name="right" />
           </button>
         )}

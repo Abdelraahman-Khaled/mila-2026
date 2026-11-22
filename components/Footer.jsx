@@ -1,10 +1,17 @@
+'use client';
+
 import Link from './Link';
 import Img from './Img';
 import Tagline from './Tagline';
-import { CONTACT, PROJECTS } from '@/lib/data';
 import { NAV } from '@/lib/routes';
+import { useContent, useLang } from './lang';
+import { tr } from '@/lib/i18n';
 
 export default function Footer() {
+  const lang = useLang();
+  const t = tr(lang);
+  const { CONTACT, PROJECTS } = useContent();
+  const links = [['/', 'Home', 'الرئيسية'], ...NAV, ['/contact', 'Contact', 'تواصل']];
   return (
     <footer className="ft">
       <div className="wrap">
@@ -15,30 +22,28 @@ export default function Footer() {
           </div>
           <div className="c2">
             <p className="mono" style={{ color: '#fff', marginBottom: 6 }}>
-              Explore
+              {t('Explore', 'تصفّح')}
             </p>
-            {[['/', 'Home'], ...NAV, ['/contact', 'Contact']].map(([to, text]) => (
+            {links.map(([to, en, ar]) => (
               <Link key={to} to={to}>
-                {text}
+                {t(en, ar)}
               </Link>
             ))}
           </div>
           <div className="c3">
             <p className="mono" style={{ color: '#fff', marginBottom: 6 }}>
-              Talk
+              {t('Talk', 'كلّمنا')}
             </p>
             <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>
-            <a href={'tel:' + CONTACT.tel}>{CONTACT.phone}</a>
+            <a href={'tel:' + CONTACT.tel} dir="ltr">
+              {CONTACT.phone}
+            </a>
             <span style={{ color: 'var(--mute-d)' }}>{CONTACT.base}</span>
           </div>
         </div>
         <div className="legal mono">
-          <span>© Mila Knight</span>
-          <span>
-            {'Prototype · '}
-            {PROJECTS.length}
-            {' real healthcare cases · insights are sample content'}
-          </span>
+          <span>{t('© Mila Knight', '© ميلا نايت')}</span>
+          <span>{t(`Prototype · ${PROJECTS.length} real healthcare cases`, `نسخة تجريبية · ${PROJECTS.length} حالات حقيقية في القطاع الصحي`)}</span>
         </div>
       </div>
     </footer>

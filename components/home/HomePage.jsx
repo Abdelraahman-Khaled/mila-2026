@@ -1,3 +1,5 @@
+'use client';
+
 import { Suspense } from 'react';
 import Img from '@/components/Img';
 import Link from '@/components/Link';
@@ -13,22 +15,10 @@ import MiniBoard from '@/components/chess/MiniBoard';
 import Hero from './Hero';
 import PovKnight from './PovKnight';
 import GamesViewer from './GamesViewer';
-import { ARTICLES, PROJECTS, SECTORS, SLOTS } from '@/lib/data';
-import { CLIENT_COUNT, PARTNER_LOGOS } from '@/lib/clients';
 import Icon from '@/components/Icon';
-
-const RESULTS = [
-  ['177', '', 'keywords on Google page one', 'Dr. Al-Saigh'],
-  ['53', '', 'patient conversations in 27 days', 'Dr. Almunifi'],
-  ['9000', '+', 'daily Google impressions', 'Dr. Al-Saigh'],
-  ['95', '%', 'site health on Semrush', 'Dr. Al-Saigh'],
-];
-
-const STEPS = [
-  [1, 'Read the board', 'We study the business first: the market, the competition, the numbers.'],
-  [2, 'Find the move', 'We choose the one move that changes the outcome, not ten that make noise.'],
-  [3, 'Checkmate', 'We measure what the business feels: rankings, enquiries, conversations.'],
-];
+import { useContent, useLang } from '@/components/lang';
+import { CdnPicture } from '@/components/CdnMedia';
+import { categoryName, plural, tr } from '@/lib/i18n';
 
 const logo = ([key, name]) => (
   <span className="lg">
@@ -36,8 +26,70 @@ const logo = ([key, name]) => (
   </span>
 );
 
-export default function HomePage() {
+export default function HomePage({ articles = [], extra = [] }) {
+  const lang = useLang();
+  const t = tr(lang);
+  const { PROJECTS, SECTORS, SLOTS, CLIENT_COUNT, PARTNER_LOGOS, getProject } = useContent();
+
+  // "Choose your board": the healthcare sectors (written case studies), then the
+  // non-medical work that lives in the database. Empty slots only pad the last row.
+  const dbName = (p) => (lang === 'ar' && p.nameAr) || p.name;
+  const boards = [
+    ...SECTORS.filter((s) => s.parent === 'healthcare').map((s) => {
+      const games = PROJECTS.filter((p) => p.sector === s.id);
+      return {
+        id: s.id,
+        to: '/work/sector/' + s.id,
+        label: t('Healthcare', 'القطاع الصحي'),
+        name: s.name,
+        asset: games[0]?.cover,
+        count: games.length,
+        names: games.map((p) => p.short),
+      };
+    }),
+    ...SECTORS.filter((s) => s.parent !== 'healthcare').map((s) => {
+      const games = extra.filter((p) => p.sector === s.id && p.cover);
+      return {
+        id: s.id,
+        to: '/work/sector/' + s.id,
+        label: categoryName(lang, games[0]?.category),
+        name: s.name,
+        media: games[0]?.cover,
+        count: games.length,
+        names: games.map(dbName),
+      };
+    }),
+    (() => {
+      const known = new Set(SECTORS.map((s) => s.id));
+      const games = extra.filter((p) => !known.has(p.sector) && p.category !== 'Medical' && p.cover);
+      return {
+        id: 'beyond',
+        to: '/work',
+        label: t('Other sectors', 'قطاعات أخرى'),
+        name: t('Beyond healthcare', 'خارج القطاع الصحي'),
+        media: games[0]?.cover,
+        count: games.length,
+        names: games.map(dbName),
+      };
+    })(),
+  ].filter((b) => b.count > 0 && (b.asset || b.media));
   const half = Math.ceil(PARTNER_LOGOS.length / 2);
+  const saigh = getProject('dr-alsaigh').short;
+  const munifi = getProject('dr-almunifi').short;
+
+  const RESULTS = [
+    ['177', '', t('keywords on Google page one', 'كلمة مفتاحية في الصفحة الأولى على Google'), saigh],
+    ['53', '', t('patient conversations in 27 days', 'محادثة مع مرضى خلال 27 يومًا'), munifi],
+    ['9000', '+', t('daily Google impressions', 'ظهور يومي على Google'), saigh],
+    ['95', '%', t('site health on Semrush', 'صحة الموقع على Semrush'), saigh],
+  ];
+
+  const STEPS = [
+    [1, t('Read the board', 'اقرأ الرقعة'), t('We study the business first: the market, the competition, the numbers.', 'ندرس البزنس أولًا: السوق، المنافسين، والأرقام.')],
+    [2, t('Find the move', 'جد النقلة'), t('We choose the one move that changes the outcome, not ten that make noise.', 'نختار النقلة الوحيدة اللي تغيّر النتيجة، مو عشر نقلات تعمل ضجيج.')],
+    [3, t('Checkmate', 'كش ملك'), t('We measure what the business feels: rankings, enquiries, conversations.', 'نقيس اللي يحس فيه البزنس: الترتيب، الاستفسارات، والمحادثات.')],
+  ];
+
   return (
     <>
       <Suspense>
@@ -45,13 +97,21 @@ export default function HomePage() {
       </Suspense>
 
       <Suspense>
-        <section className="sec env-ink" aria-label="Point of view">
+        <section className="sec env-ink" aria-label={t('Point of view', 'وجهة نظرنا')}>
           <div className="wrap pov2">
             <div>
-              <p className="mono">Point of view</p>
-              <SplitText as="h2" className="d2" text={'Others push\npawns.\nWe play the knight.'} accent={[2]} />
+              <p className="mono">{t('Point of view', 'وجهة نظرنا')}</p>
+              <SplitText
+                as="h2"
+                className="d2"
+                text={t('Others push\npawns.\nWe play the knight.', 'غيرنا يحرّك\nالبيادق.\nونحن نلعب بالحصان.')}
+                accent={[2]}
+              />
               <p className="lede mute" style={{ marginTop: 28 }}>
-                More isn&apos;t a strategy. We find the one move that changes the outcome, then measure it the way your business does.
+                {t(
+                  "More isn't a strategy. We find the one move that changes the outcome, then measure it the way your business does.",
+                  'الكثرة مو استراتيجية. نجد النقلة الوحيدة اللي تغيّر النتيجة، ونقيسها بنفس الطريقة اللي يقيس فيها بزنسك.',
+                )}
               </p>
             </div>
             <PovKnight />
@@ -63,12 +123,12 @@ export default function HomePage() {
         <section className="sec env-deep clients" aria-labelledby="h-cl">
           <div className="wrap">
             <header className="cl-head">
-              <SplitText as="h2" className="d2" text={'Brands that\ntrust the move.'} accent={[1]} />
+              <SplitText as="h2" className="d2" text={t('Brands that\ntrust the move.', 'علامات\nتثق في النقلة.')} accent={[1]} />
               <div className="cl-count">
                 <b className="bignum">
                   <CountUp to={CLIENT_COUNT} suffix="+" />
                 </b>
-                <span className="mono mute">brands we&apos;ve worked with</span>
+                <span className="mono mute">{t("brands we've worked with", 'علامة اشتغلنا معها')}</span>
               </div>
             </header>
           </div>
@@ -78,13 +138,13 @@ export default function HomePage() {
       </Suspense>
 
       <Suspense>
-        <section className="sec env-ink" aria-label="Make your move">
+        <section className="sec env-ink" aria-label={t('Make your move', 'العب نقلتك')}>
           <div className="wrap">
             <NavBoard>
-              <p className="mono">Make your move</p>
-              <SplitText as="h2" className="d2" text={"Pick a square.\nWe'll take you there."} accent={[1]} />
+              <p className="mono">{t('Make your move', 'العب نقلتك')}</p>
+              <SplitText as="h2" className="d2" text={t("Pick a square.\nWe'll take you there.", 'اختر مربعًا.\nونوديك له.')} accent={[1]} />
               <p className="lede mute" style={{ marginTop: 22 }}>
-                The whole site is a board. Move the knight to explore it.
+                {t('The whole site is a board. Move the knight to explore it.', 'الموقع كله رقعة شطرنج. حرّك الحصان واستكشفه.')}
               </p>
             </NavBoard>
           </div>
@@ -96,7 +156,7 @@ export default function HomePage() {
       </Suspense>
 
       <Suspense>
-        <section className="rband env-red" aria-label="Results">
+        <section className="rband env-red" aria-label={t('Results', 'النتائج')}>
           <div className="wrap rgrid">
             {RESULTS.map(([to, suffix, label, who]) => (
               <div key={label} className="rv">
@@ -115,15 +175,15 @@ export default function HomePage() {
         <section className="sec env-paper" aria-labelledby="h-how">
           <div className="wrap">
             <header className="shead">
-              <p className="mono">How we play</p>
-              <SplitText as="h2" className="d2" text={'Three moves.\nEvery account.'} accent={[1]} />
+              <p className="mono">{t('How we play', 'كيف نلعب')}</p>
+              <SplitText as="h2" className="d2" text={t('Three moves.\nEvery account.', 'ثلاث نقلات.\nمع كل عميل.')} accent={[1]} />
             </header>
             <div className="how">
               {STEPS.map(([n, title, text]) => (
                 <div key={n} className="how-step rv" style={{ '--d': n * 0.12 + 's' }}>
                   <MiniBoard step={n} />
                   <p className="mono red">
-                    {'Move '}
+                    {t('Move ', 'النقلة ')}
                     {n}
                   </p>
                   <h3 className="d3" style={{ marginTop: 8 }}>
@@ -144,11 +204,14 @@ export default function HomePage() {
           <div className="wrap">
             <header className="shead grid">
               <div style={{ gridColumn: '1 / span 8' }}>
-                <p className="mono">Services</p>
-                <SplitText as="h2" className="d2" text={'Your problem is\nthe opponent.'} accent={[1]} />
+                <p className="mono">{t('Services', 'خدماتنا')}</p>
+                <SplitText as="h2" className="d2" text={t('Your problem is\nthe opponent.', 'مشكلتك هي\nالخصم.')} accent={[1]} />
               </div>
               <p className="lede mute" style={{ gridColumn: '9 / span 4', alignSelf: 'end' }}>
-                Take a piece to see which services we&apos;d play, and where we&apos;ve played them.
+                {t(
+                  "Take a piece to see which services we'd play, and where we've played them.",
+                  'خذ قطعة وشوف أي خدمات نلعبها، ووين لعبناها قبل.',
+                )}
               </p>
             </header>
             <ServicesGame />
@@ -161,11 +224,19 @@ export default function HomePage() {
           <div className="wrap">
             <header className="shead grid">
               <div style={{ gridColumn: '1 / span 8' }}>
-                <p className="mono">Free tool</p>
-                <SplitText as="h2" className="d2" text={'Get your game plan.\nFree, in 60 seconds.'} accent={[1]} />
+                <p className="mono">{t('Free tool', 'أداة مجانية')}</p>
+                <SplitText
+                  as="h2"
+                  className="d2"
+                  text={t('Get your game plan.\nFree, in 60 seconds.', 'خذ خطة لعبك.\nمجانًا، في 60 ثانية.')}
+                  accent={[1]}
+                />
               </div>
               <p className="lede mute" style={{ gridColumn: '9 / span 4', alignSelf: 'end' }}>
-                Three questions. A written plan with the moves, the services and what to measure.
+                {t(
+                  'Three questions. A written plan with the moves, the services and what to measure.',
+                  'ثلاثة أسئلة. وخطة مكتوبة فيها النقلات، والخدمات، وإيش تقيس.',
+                )}
               </p>
             </header>
             <GamePlan />
@@ -177,35 +248,37 @@ export default function HomePage() {
         <section className="sec env-paper2" aria-labelledby="h-ind">
           <div className="wrap">
             <header className="shead">
-              <p className="mono">Industries</p>
-              <SplitText as="h2" className="d2" text={'Choose your\nboard.'} accent={[1]} />
+              <p className="mono">{t('Industries', 'القطاعات')}</p>
+              <SplitText as="h2" className="d2" text={t('Choose your\nboard.', 'اختر\nرقعتك.')} accent={[1]} />
             </header>
             <div className="boards">
-              {SECTORS.filter((s) => s.parent === 'healthcare').map((s) => {
-                const games = PROJECTS.filter((p) => p.sector === s.id);
-                return (
-                  <Link key={s.id} to={'/work/sector/' + s.id} className="btile rv" data-cursor="Open">
-                    <div className="btile-img">
-                      <Img name={games[0].cover} alt="" loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
-                    </div>
-                    <div className="btile-t">
-                      <p className="mono mute">
-                        {'Healthcare · '}
-                        {games.length} {games.length === 1 ? 'game' : 'games'}
-                      </p>
-                      <h3>{s.name}</h3>
-                      <p className="mute">{games.map((p) => p.short).join(' · ')}</p>
-                    </div>
-                  </Link>
-                );
-              })}
-              {SLOTS.slice(0, 2).map((s) => (
+              {boards.map((b) => (
+                <Link key={b.id} to={b.to} className="btile rv" data-cursor={t('Open', 'افتح')}>
+                  <div className="btile-img">
+                    {b.asset ? (
+                      <Img name={b.asset} alt="" loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
+                    ) : (
+                      <CdnPicture media={b.media} alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+                    )}
+                  </div>
+                  <div className="btile-t">
+                    <p className="mono mute">
+                      {b.label}
+                      {' · '}
+                      {plural(lang, b.count, ['game', 'games'], ['لعبة واحدة', 'لعبتان', 'ألعاب', 'لعبة'])}
+                    </p>
+                    <h3>{b.name}</h3>
+                    <p className="mute">{b.names.join(' · ')}</p>
+                  </div>
+                </Link>
+              ))}
+              {SLOTS.slice(0, (3 - (boards.length % 3)) % 3).map((s) => (
                 <div key={s.id} className="btile slot">
                   <div className="btile-img checker" />
                   <div className="btile-t">
-                    <p className="mono mute">Coming soon</p>
-                    <h3>Next board</h3>
-                    <p className="mute">Space for our non-medical work.</p>
+                    <p className="mono mute">{t('Coming soon', 'قريبًا')}</p>
+                    <h3>{t('Next board', 'الرقعة القادمة')}</h3>
+                    <p className="mute">{t('Space for our non-medical work.', 'مساحة لأعمالنا خارج القطاع الطبي.')}</p>
                   </div>
                 </div>
               ))}
@@ -214,39 +287,40 @@ export default function HomePage() {
         </section>
       </Suspense>
 
-      <Suspense>
-        <section className="sec env-ink" aria-labelledby="h-pb">
-          <div className="wrap">
-            <header className="shead grid">
-              <div style={{ gridColumn: '1 / span 8' }}>
-                <p className="mono">The Playbook · Blog</p>
-                <SplitText as="h2" className="d2" text={"The moves\nwe've learned."} accent={[1]} />
+      {articles.length > 0 && (
+        <Suspense>
+          <section className="sec env-ink" aria-labelledby="h-pb">
+            <div className="wrap">
+              <header className="shead grid">
+                <div style={{ gridColumn: '1 / span 8' }}>
+                  <p className="mono">{t('The Playbook · Blog', 'دليل اللعب · المدونة')}</p>
+                  <SplitText as="h2" className="d2" text={t("The moves\nwe've learned.", 'النقلات\nاللي تعلمناها.')} accent={[1]} />
+                </div>
+                <div
+                  style={{
+                    gridColumn: '9 / span 4',
+                    alignSelf: 'end',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 18,
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <Link to="/playbook" className="tlink">
+                    {t('Read the playbook ', 'اقرأ دليل اللعب ')}
+                    <span className="arr"><Icon name="ne" /></span>
+                  </Link>
+                </div>
+              </header>
+              <div className="pb-grid">
+                {articles.slice(0, 3).map((a) => (
+                  <PostCard key={a.slug} a={a} />
+                ))}
               </div>
-              <div
-                style={{
-                  gridColumn: '9 / span 4',
-                  alignSelf: 'end',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 18,
-                  alignItems: 'flex-start',
-                }}
-              >
-                <p className="mono mute">Sample articles for this prototype.</p>
-                <Link to="/playbook" className="tlink">
-                  {'Read the playbook '}
-                  <span className="arr"><Icon name="ne" /></span>
-                </Link>
-              </div>
-            </header>
-            <div className="pb-grid">
-              {ARTICLES.slice(0, 3).map((a) => (
-                <PostCard key={a.slug} a={a} />
-              ))}
             </div>
-          </div>
-        </section>
-      </Suspense>
+          </section>
+        </Suspense>
+      )}
 
       <Suspense>
         <FinalCta />

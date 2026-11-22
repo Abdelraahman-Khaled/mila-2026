@@ -1,19 +1,30 @@
+'use client';
+
 import FinalCta from '@/components/FinalCta';
 import ServicesGame from '@/components/chess/ServicesGame';
-import { SERVICES } from '@/lib/data';
+import { useContent, useLang } from '@/components/lang';
+import { plural, tr } from '@/lib/i18n';
 
 export default function ServicesPage({ problem }) {
+  const lang = useLang();
+  const t = tr(lang);
+  const { SERVICES } = useContent();
   return (
     <>
       <section className="env-ink">
         <div className="wrap phead">
-          <p className="mono">Services</p>
+          <p className="mono">{t('Services', 'خدماتنا')}</p>
           <h1 className="d1">
-            Your problem is
+            {t('Your problem is', 'مشكلتك هي')}
             <br />
-            <em>the opponent.</em>
+            <em>{t('the opponent.', 'الخصم.')}</em>
           </h1>
-          <p className="lede mute">Take a piece. The knight shows you the services we&apos;d play, and where we&apos;ve played them.</p>
+          <p className="lede mute">
+            {t(
+              "Take a piece. The knight shows you the services we'd play, and where we've played them.",
+              'خذ قطعة. والحصان يوريك الخدمات اللي نلعبها، ووين لعبناها قبل.',
+            )}
+          </p>
         </div>
       </section>
       <section className="env-deep sec" style={{ paddingTop: 'clamp(56px,7vw,100px)' }}>
@@ -25,11 +36,9 @@ export default function ServicesPage({ problem }) {
         <div className="wrap">
           <header className="shead">
             <p className="mono">
-              {'All '}
-              {SERVICES.length}
-              {' services'}
+              {t(`All ${SERVICES.length} services`, `كل خدماتنا (${plural('ar', SERVICES.length, [], ['خدمة واحدة', 'خدمتان', 'خدمات', 'خدمة'])})`)}
             </p>
-            <h2 className="d2 rv">What we deliver.</h2>
+            <h2 className="d2 rv">{t('What we deliver.', 'وش نقدّم.')}</h2>
           </header>
           <div className="svlist">
             {SERVICES.map((s) => (

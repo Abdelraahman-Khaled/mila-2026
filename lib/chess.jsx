@@ -56,32 +56,42 @@ export const NAV_SQUARES = [
   {
     sq: "c6",
     label: "Work",
+    labelAr: "أعمالنا",
     to: "/work",
     note: "Games we've won",
+    noteAr: "ألعاب كسبناها",
   },
   {
     sq: "e6",
     label: "Services",
+    labelAr: "خدماتنا",
     to: "/services",
     note: "Pick your problem",
+    noteAr: "اختر مشكلتك",
   },
   {
     sq: "f5",
     label: "Approach",
+    labelAr: "منهجنا",
     to: "/approach",
     note: "How we think",
+    noteAr: "كيف نفكر",
   },
   {
     sq: "f3",
     label: "Playbook",
+    labelAr: "دليل اللعب",
     to: "/playbook",
     note: "Our blog",
+    noteAr: "مدونتنا",
   },
   {
     sq: "e2",
     label: "Contact",
+    labelAr: "تواصل",
     to: "/contact",
     note: "Make your move",
+    noteAr: "العب نقلتك",
   },
 ];
 

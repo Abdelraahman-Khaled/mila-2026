@@ -6,12 +6,14 @@ import Board from './Board';
 import Piece from './Piece';
 import KnightPiece from './KnightPiece';
 import useKnight from './useKnight';
-import { PROBLEMS, SERVICES, getProject, getService } from '@/lib/data';
+import { useContent, useT } from '@/components/lang';
 import { cellStyle, knightRoute, knightTransform, sqToXY } from '@/lib/chess';
 import Icon from '@/components/Icon';
 
 /** Each opponent piece is a business problem; capture one to see our move. */
 export default function ServicesGame({ initial }) {
+  const t = useT();
+  const { PROBLEMS, SERVICES, getProject, getService } = useContent();
   const knight = useKnight('g1');
   const valid = initial && PROBLEMS.find((p) => p.id === initial) ? initial : null;
   const [captured, setCaptured] = useState([]);
@@ -110,7 +112,7 @@ export default function ServicesGame({ initial }) {
   return (
     <div className="pgame">
       <div className="pgame-board">
-        <div className="board" ref={boardRef} role="group" aria-label="Services game. Each opponent piece is a business problem.">
+        <div className="board" ref={boardRef} role="group" aria-label={t('Services game. Each opponent piece is a business problem.', 'لعبة الخدمات. كل قطعة خصم هي مشكلة بزنس.')} dir="ltr">
           <Board hot={hot}>
             {PROBLEMS.map((p) => {
               const [x, y] = sqToXY(p.sq);
@@ -126,7 +128,7 @@ export default function ServicesGame({ initial }) {
                   onMouseLeave={() => setHover(null)}
                   onFocus={() => setHover(p.id)}
                   onBlur={() => setHover(null)}
-                  aria-label={`Capture: ${p.q}`}
+                  aria-label={t('Capture: ', 'خذ: ') + p.q}
                   disabled={gone}
                   tabIndex={gone ? -1 : 0}
                 >
@@ -151,31 +153,30 @@ export default function ServicesGame({ initial }) {
         </div>
         {/* Phones: the question shows here instead of a tooltip over the small board. */}
         <p className={"pgame-hint" + (aiming ? " on" : "")} aria-hidden="true">
-          {aiming ? aiming.q : "Tap a piece to take it."}
+          {aiming ? aiming.q : t('Tap a piece to take it.', 'اضغط على قطعة عشان تاخذها.')}
         </p>
         <div className="pgame-bar mono">
           <span>
-            {'Captured '}
+            {t('Captured ', 'المأخوذ ')}
             {captured.length}
             {' / '}
             {PROBLEMS.length}
           </span>
           <button type="button" onClick={reset}>
-            Reset board <Icon name="rotate" />
+            {t('Reset board', 'أعد الرقعة')} <Icon name="rotate" />
           </button>
         </div>
       </div>
       <div className="pgame-side">
         {shown ? (
           <div key={shown.id} className="pgame-out" aria-live="polite">
-            <p className="mono red">Check · the problem</p>
+            <p className="mono red">{t('Check · the problem', 'كش · المشكلة')}</p>
             <p className="d3">“{shown.q}”</p>
             <p className="mono mute" style={{ marginTop: 26 }}>
-              {'Our move · '}
-              {shown.services.length}
-              {' of '}
-              {SERVICES.length}
-              {' services'}
+              {t(
+                `Our move · ${shown.services.length} of ${SERVICES.length} services`,
+                `نقلتنا · ${shown.services.length} من ${SERVICES.length} خدمات`,
+              )}
             </p>
             <div className="movesvc">
               {shown.services.map((id) => (
@@ -183,7 +184,7 @@ export default function ServicesGame({ initial }) {
               ))}
             </div>
             <p className="mono mute" style={{ marginTop: 26 }}>
-              Checkmate · where we played it
+              {t('Checkmate · where we played it', 'كش ملك · وين لعبناها')}
             </p>
             <p className="pres">{shown.result}</p>
             <div style={{ marginTop: 14, display: 'flex', gap: 18, flexWrap: 'wrap' }}>
@@ -196,14 +197,14 @@ export default function ServicesGame({ initial }) {
           </div>
         ) : (
           <div className="pgame-intro">
-            <p className="mono red">How to play</p>
-            <p className="d3">Every opponent is a real business problem.</p>
+            <p className="mono red">{t('How to play', 'طريقة اللعب')}</p>
+            <p className="d3">{t('Every opponent is a real business problem.', 'كل خصم هو مشكلة بزنس حقيقية.')}</p>
             <p className="mute" style={{ marginTop: 16 }}>
-              Pick one. The knight takes it and shows you our move.
+              {t('Pick one. The knight takes it and shows you our move.', 'اختر وحدة. الحصان ياخذها ويوريك نقلتنا.')}
             </p>
           </div>
         )}
-        <ul className="opplist" aria-label="Opponents">
+        <ul className="opplist" aria-label={t('Opponents', 'الخصوم')}>
           {PROBLEMS.map((p) => (
             <li key={p.id}>
               <button

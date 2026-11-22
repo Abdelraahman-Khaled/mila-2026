@@ -1,33 +1,55 @@
+'use client';
+
 import Img from '@/components/Img';
 import Link from '@/components/Link';
 import FinalCta from '@/components/FinalCta';
-import { CONTACT } from '@/lib/data';
 import Icon from '@/components/Icon';
-
-const PRINCIPLES = [
-  ['Move 1 · Read the board.', 'Every engagement starts with the business question, not the content calendar.', 1],
-  ['Move 2 · Find the move.', 'One well-chosen move beats ten channels running at half strength.', 2],
-  ['Move 3 · Checkmate.', 'We measure what the business feels: page-one rankings, enquiries, conversations.', 3],
-];
+import { useContent, useLang } from '@/components/lang';
+import { tr } from '@/lib/i18n';
 
 export default function ApproachPage() {
+  const lang = useLang();
+  const t = tr(lang);
+  const { CONTACT } = useContent();
+
+  const PRINCIPLES = [
+    [
+      t('Move 1 · Read the board.', 'النقلة 1 · اقرأ الرقعة.'),
+      t('Every engagement starts with the business question, not the content calendar.', 'كل تعاون يبدأ بسؤال البزنس، مو بجدول المحتوى.'),
+      1,
+    ],
+    [
+      t('Move 2 · Find the move.', 'النقلة 2 · جد النقلة.'),
+      t('One well-chosen move beats ten channels running at half strength.', 'نقلة واحدة مدروسة أقوى من عشر قنوات شغالة بنص طاقتها.'),
+      2,
+    ],
+    [
+      t('Move 3 · Checkmate.', 'النقلة 3 · كش ملك.'),
+      t(
+        'We measure what the business feels: page-one rankings, enquiries, conversations.',
+        'نقيس اللي يحس فيه البزنس: الظهور في الصفحة الأولى، الاستفسارات، والمحادثات.',
+      ),
+      3,
+    ],
+  ];
+
   return (
     <>
       <section className="env-red">
         <div className="wrap phead">
           <p className="mono" style={{ color: 'var(--ink)' }}>
-            About · Our approach
+            {t('About · Our approach', 'من نحن · منهجنا')}
           </p>
           <h1 className="d1">
-            Marketing.
+            {t('Marketing.', 'تسويق.')}
             <br />
-            <em>With A Business Mind.</em>
+            <em>{t('With A Business Mind.', 'بعقلية بزنس.')}</em>
           </h1>
           <p className="lede" style={{ fontWeight: 600 }}>
-            {'Where creativity meets strategy. For '}
-            {CONTACT.years}
-            {' years, from '}
-            {CONTACT.base}, we&apos;ve helped brands grow through strong marketing and smart business solutions.
+            {t(
+              `Where creativity meets strategy. For ${CONTACT.years} years, from ${CONTACT.base}, we've helped brands grow through strong marketing and smart business solutions.`,
+              `حيث يلتقي الإبداع بالاستراتيجية. من ${CONTACT.years} سنوات، ومن ${CONTACT.base}، نساعد العلامات تنمو بتسويق قوي وحلول بزنس ذكية.`,
+            )}
           </p>
         </div>
       </section>
@@ -37,20 +59,20 @@ export default function ApproachPage() {
           <div className="rv" style={{ gridColumn: '1 / span 3' }}>
             <b>{CONTACT.years}</b>
             <p className="mono" style={{ marginTop: 10 }}>
-              Years in practice
+              {t('Years in practice', 'سنوات خبرة')}
             </p>
           </div>
           <div className="rv" style={{ gridColumn: '5 / span 3', marginTop: 50, '--d': '.1s' }}>
             <b>{CONTACT.markets.length}</b>
             <p className="mono" style={{ marginTop: 10 }}>
-              {'Markets · '}
-              {CONTACT.markets.join(', ')}
+              {t('Markets · ', 'أسواق · ')}
+              {CONTACT.markets.join(t(', ', '، '))}
             </p>
           </div>
           <div className="rv" style={{ gridColumn: '9 / span 4', marginTop: 100, '--d': '.2s' }}>
-            <b>Riyadh</b>
+            <b>{t('Riyadh', 'الرياض')}</b>
             <p className="mono" style={{ marginTop: 10 }}>
-              Base · Olaya District
+              {t('Base · Olaya District', 'المقر · حي العليا')}
             </p>
           </div>
         </div>
@@ -62,29 +84,31 @@ export default function ApproachPage() {
             <figure style={{ gridColumn: '1 / span 5' }} className="rv">
               <Img
                 name="knight-photo"
-                alt="The Mila Knight chess knight"
+                alt={t('The Mila Knight chess knight', 'حصان الشطرنج الخاص بميلا نايت')}
                 style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover' }}
                 loading="lazy"
                 sizes="(max-width: 860px) 100vw, 42vw"
               />
               <figcaption className="mono mute" style={{ marginTop: 12 }}>
-                The only piece that doesn&apos;t move in a straight line.
+                {t("The only piece that doesn't move in a straight line.", 'القطعة الوحيدة اللي ما تمشي في خط مستقيم.')}
               </figcaption>
             </figure>
             <div style={{ gridColumn: '7 / span 6', alignSelf: 'center' }}>
-              <h2 className="d2 rv">Our name is a way of moving.</h2>
+              <h2 className="d2 rv">{t('Our name is a way of moving.', 'اسمنا طريقة في الحركة.')}</h2>
               <p className="lede mute rv" style={{ marginTop: 30, '--d': '.1s' }}>
-                A knight jumps where others can&apos;t, and arrives from an angle nobody was watching. That&apos;s the brief we give
-                ourselves on every account.
+                {t(
+                  "A knight jumps where others can't, and arrives from an angle nobody was watching. That's the brief we give ourselves on every account.",
+                  'الحصان يقفز وين غيره ما يقدر، ويوصل من زاوية محد كان منتبه لها. وهذا البريف اللي نعطيه لأنفسنا مع كل عميل.',
+                )}
               </p>
             </div>
           </div>
           <header className="shead">
-            <p className="mono">How we work</p>
+            <p className="mono">{t('How we work', 'كيف نشتغل')}</p>
           </header>
           <div className="principles">
             {PRINCIPLES.map(([title, text, n]) => (
-              <div key={title} className="principle rv" style={{ '--c': n }}>
+              <div key={n} className="principle rv" style={{ '--c': n }}>
                 <h3 className="d3">{title}</h3>
                 <p>{text}</p>
               </div>
@@ -93,19 +117,24 @@ export default function ApproachPage() {
           <div className="grid" style={{ marginTop: 'clamp(80px,10vw,140px)', rowGap: 30 }}>
             <div style={{ gridColumn: '1 / span 6' }} className="rv">
               <p className="mono red" style={{ marginBottom: 14 }}>
-                Our mission
+                {t('Our mission', 'رسالتنا')}
               </p>
               <p style={{ fontSize: 22, lineHeight: 1.45 }}>
-                Connect brands with their audiences through effective, tailored strategies that drive real engagement and sustainable
-                growth.
+                {t(
+                  'Connect brands with their audiences through effective, tailored strategies that drive real engagement and sustainable growth.',
+                  'نربط العلامات بجمهورها باستراتيجيات فعّالة ومفصّلة على مقاسها، تصنع تفاعلًا حقيقيًا ونموًا مستدامًا.',
+                )}
               </p>
             </div>
             <div style={{ gridColumn: '7 / span 6' }} className="rv">
               <p className="mono red" style={{ marginBottom: 14 }}>
-                Our solutions
+                {t('Our solutions', 'حلولنا')}
               </p>
               <p style={{ fontSize: 22, lineHeight: 1.45 }}>
-                Tailored marketing that reaches people effectively, strengthens brand presence and delivers measurable, lasting results.
+                {t(
+                  'Tailored marketing that reaches people effectively, strengthens brand presence and delivers measurable, lasting results.',
+                  'تسويق مفصّل يوصل للناس بفعالية، يقوّي حضور العلامة، ويحقق نتائج قابلة للقياس وتدوم.',
+                )}
               </p>
             </div>
           </div>
@@ -116,12 +145,12 @@ export default function ApproachPage() {
         <div className="wrap grid" style={{ rowGap: 40 }}>
           <div style={{ gridColumn: '1 / span 4' }}>
             <p className="mono mute" style={{ marginBottom: 18 }}>
-              Healthcare partners
+              {t('Healthcare partners', 'شركاؤنا في القطاع الصحي')}
             </p>
-            <h2 className="d3">Doctors, clinics and medical brands across Saudi Arabia.</h2>
+            <h2 className="d3">{t('Doctors, clinics and medical brands across Saudi Arabia.', 'أطباء وعيادات وعلامات طبية في كل السعودية.')}</h2>
             <p style={{ marginTop: 28 }}>
               <Link to="/work" className="tlink">
-                {'See their work '}
+                {t('See their work ', 'شوف أعمالهم ')}
                 <span className="arr"><Icon name="ne" /></span>
               </Link>
             </p>
@@ -130,7 +159,10 @@ export default function ApproachPage() {
             name="partners-health"
             className="partners-img rv"
             style={{ gridColumn: '6 / span 7' }}
-            alt="Healthcare partner logos including Dr. Mohammed Balhareth, Dr. Abdulrahman Al-Saigh, Abdullah Almunifi, NeuSkin Clinic, Qawam and ReMedium KSA"
+            alt={t(
+              'Healthcare partner logos including Dr. Mohammed Balhareth, Dr. Abdulrahman Al-Saigh, Abdullah Almunifi, NeuSkin Clinic, Qawam and ReMedium KSA',
+              'شعارات شركائنا في القطاع الصحي، منهم د. محمد بالحارث، د. عبدالرحمن الصايغ، د. عبدالله المنيفي، عيادات نيوسكن، قوام وريميديوم السعودية',
+            )}
             loading="lazy"
             sizes="(max-width: 860px) 100vw, 58vw"
           />

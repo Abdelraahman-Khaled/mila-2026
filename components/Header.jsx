@@ -3,11 +3,22 @@
 import { useLayoutEffect, useRef } from 'react';
 import Link from './Link';
 import Img from './Img';
-import { CONTACT } from '@/lib/data';
+import { useContent, useLang } from './lang';
+import { tr } from '@/lib/i18n';
 import { NAV } from '@/lib/routes';
 import { reducedMotion } from '@/lib/motion';
 
 export default function Header({ path, menu, setMenu }) {
+  const lang = useLang();
+  const t = tr(lang);
+  const { CONTACT } = useContent();
+  // Same page in the other language.
+  const other = lang === 'ar' ? 'en' : 'ar';
+  const switcher = (
+    <Link to={path} hrefLang={other} className="lang-sw" label={t('النسخة العربية', 'English version')}>
+      {lang === 'ar' ? 'EN' : 'عربي'}
+    </Link>
+  );
   const nav = useRef(null);
   const marker = useRef(null);
   const lastX = useRef(null);
@@ -52,40 +63,42 @@ export default function Header({ path, menu, setMenu }) {
   return (
     <>
       <header className="top">
-        <Link to="/" className="brand" label="Mila Knight, home">
+        <Link to="/" className="brand" label={t('Mila Knight, home', 'ميلا نايت، الرئيسية')}>
           <Img name="logo-light" alt="Mila Knight" width="122" height="30" priority />
         </Link>
-        <nav className="nav" aria-label="Main" ref={nav}>
-          {NAV.map(([to, text]) => (
+        <nav className="nav" aria-label={t('Main', 'القائمة الرئيسية')} ref={nav}>
+          {NAV.map(([to, en, ar]) => (
             <Link key={to} to={to} current={to}>
-              {text}
+              {t(en, ar)}
             </Link>
           ))}
+          {switcher}
           <Link to="/contact" className="cta-nav" current="/contact">
-            Contact
+            {t('Contact', 'تواصل')}
           </Link>
           <i className="marker" ref={marker} aria-hidden="true" />
         </nav>
         <button className="menu-btn" aria-expanded={menu} aria-controls="mnav" onClick={() => setMenu(!menu)}>
-          {menu ? 'Close' : 'Menu'} <i aria-hidden="true" />
+          {menu ? t('Close', 'إغلاق') : t('Menu', 'القائمة')} <i aria-hidden="true" />
         </button>
       </header>
-      <nav id="mnav" className={'mnav' + (menu ? ' open' : '')} aria-label="Mobile" aria-hidden={!menu} inert={!menu}>
+      <nav id="mnav" className={'mnav' + (menu ? ' open' : '')} aria-label={t('Mobile', 'قائمة الجوال')} aria-hidden={!menu} inert={!menu}>
         <Link to="/" current>
-          Home
+          {t('Home', 'الرئيسية')}
         </Link>
-        {NAV.map(([to, text]) => (
+        {NAV.map(([to, en, ar]) => (
           <Link key={to} to={to} current={to}>
-            {text}
+            {t(en, ar)}
           </Link>
         ))}
         <Link to="/contact" current="/contact">
-          Contact
+          {t('Contact', 'تواصل')}
         </Link>
+        {switcher}
         <p className="mono">
           {CONTACT.email}
           {' · '}
-          {CONTACT.phone}
+          <span dir="ltr">{CONTACT.phone}</span>
         </p>
       </nav>
     </>

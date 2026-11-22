@@ -2,18 +2,15 @@
 
 import { useMemo, useState } from 'react';
 import Link from './Link';
-import { CONTACT, getProject, getService } from '@/lib/data';
-import { GP_BUSINESS, GP_NEEDS, GP_PLANS, GP_STAGES, GP_STAGE_LINES, isEmail } from '@/lib/gameplan';
+import { isEmail } from '@/lib/gameplan';
 import Icon from '@/components/Icon';
+import { useContent, useLang } from './lang';
+import { tr } from '@/lib/i18n';
 
-function Question({ n, step, title, opts, val, set, next, setStep }) {
+function Question({ n, step, title, opts, val, set, next, setStep, t }) {
   return (
     <div className={'gp-q' + (step === n ? ' on' : step > n ? ' past' : '')} aria-hidden={step !== n}>
-      <p className="mono red">
-        {'Question '}
-        {n + 1}
-        {' of 3'}
-      </p>
+      <p className="mono red">{t(`Question ${n + 1} of 3`, `السؤال ${n + 1} من 3`)}</p>
       <p className="d3">{title}</p>
       <div className="gp-opts" role="group" aria-label={title}>
         {opts.map((o) => (
@@ -37,6 +34,9 @@ function Question({ n, step, title, opts, val, set, next, setStep }) {
 
 /** Free tool: three questions -> a written game plan, sent by email draft. */
 export default function GamePlan() {
+  const lang = useLang();
+  const t = tr(lang);
+  const { CONTACT, getProject, getService, GP_BUSINESS, GP_NEEDS, GP_PLANS, GP_STAGES, GP_STAGE_LINES } = useContent();
   const [step, setStep] = useState(0);
   const [business, setBusiness] = useState(null);
   const [need, setNeed] = useState(null);
@@ -48,39 +48,41 @@ export default function GamePlan() {
 
   const plan = useMemo(() => {
     if (!need || !stage) return null;
-    const g = GP_PLANS[need];
-    const who = GP_BUSINESS.find((b) => b.id === business)?.l.toLowerCase() || 'business';
-    return { g, who, stageLine: GP_STAGE_LINES[stage] };
-  }, [business, need, stage]);
+    return { g: GP_PLANS[need], stageLine: GP_STAGE_LINES[stage] };
+  }, [need, stage, GP_PLANS, GP_STAGE_LINES]);
 
+  const nm = name.trim();
   const text = plan
     ? [
-        `Your Mila Knight game plan${name.trim() ? ', ' + name.trim() : ''}`,
+        t(`Your Mila Knight game plan${nm ? ', ' + nm : ''}`, `خطة لعبك من ميلا نايت${nm ? '، ' + nm : ''}`),
         '',
-        'THE BOARD',
+        t('THE BOARD', 'الرقعة'),
         `${plan.g.read} ${plan.stageLine}`,
         '',
-        'OUR OPENING MOVES (FIRST 30 DAYS)',
+        t('OUR OPENING MOVES (FIRST 30 DAYS)', 'نقلاتنا الافتتاحية (أول 30 يوم)'),
         ...plan.g.moves.map((m, i) => `${i + 1}. ${m}`),
         '',
-        "THE SERVICES WE'D PLAY",
+        t("THE SERVICES WE'D PLAY", 'الخدمات اللي نلعبها'),
         plan.g.services.map((s) => getService(s).name).join(' · '),
         '',
-        "WHAT WE'LL MEASURE",
+        t("WHAT WE'LL MEASURE", 'وش بنقيس'),
         ...plan.g.kpis.map((k) => `- ${k}`),
         '',
-        'PROOF ON THE BOARD',
+        t('PROOF ON THE BOARD', 'دليل على الرقعة'),
         plan.g.proof.line,
         '',
-        'NEXT MOVE',
-        `Reply to this email or write to ${CONTACT.email} and we'll book a 20-minute call.`,
+        t('NEXT MOVE', 'النقلة الجاية'),
+        t(
+          `Reply to this email or write to ${CONTACT.email} and we'll book a 20-minute call.`,
+          `رد على هذا الإيميل أو راسلنا على ${CONTACT.email} ونحجز مكالمة 20 دقيقة.`,
+        ),
         '',
-        'Mila Knight · Marketing. With A Business Mind.',
+        t('Mila Knight · Marketing. With A Business Mind.', 'ميلا نايت · تسويق. بعقلية بزنس.'),
       ].join('\n')
     : '';
 
   const mailto = `mailto:${encodeURIComponent(email.trim())}?cc=${CONTACT.email}&subject=${encodeURIComponent(
-    'Your Mila Knight game plan',
+    t('Your Mila Knight game plan', 'خطة لعبك من ميلا نايت'),
   )}&body=${encodeURIComponent(text)}`;
 
   const copy = async () => {
@@ -93,6 +95,8 @@ export default function GamePlan() {
     }
   };
 
+  const q = { step, setStep, t };
+
   return (
     <div className="gp">
       <div className="gp-steps" aria-hidden="true">
@@ -102,9 +106,17 @@ export default function GamePlan() {
       </div>
       {step < 4 && (
         <div className="gp-stage">
-          <Question step={step} setStep={setStep} n={0} title="What do you run?" opts={GP_BUSINESS} val={business} set={setBusiness} next={1} />
-          <Question step={step} setStep={setStep} n={1} title="What do you need most right now?" opts={GP_NEEDS} val={need} set={setNeed} next={2} />
-          <Question step={step} setStep={setStep} n={2} title="Where are you today?" opts={GP_STAGES} val={stage} set={setStage} next={3} />
+          <Question {...q} n={0} title={t('What do you run?', 'وش عندك؟')} opts={GP_BUSINESS} val={business} set={setBusiness} next={1} />
+          <Question
+            {...q}
+            n={1}
+            title={t('What do you need most right now?', 'وش أكثر شيء تحتاجه الحين؟')}
+            opts={GP_NEEDS}
+            val={need}
+            set={setNeed}
+            next={2}
+          />
+          <Question {...q} n={2} title={t('Where are you today?', 'وين وصلت اليوم؟')} opts={GP_STAGES} val={stage} set={setStage} next={3} />
           <form
             className={'gp-q' + (step === 3 ? ' on' : '')}
             aria-hidden={step !== 3}
@@ -114,18 +126,19 @@ export default function GamePlan() {
               if (isEmail(email)) setStep(4);
             }}
           >
-            <p className="mono red">Last step</p>
-            <p className="d3">Where should we send your plan?</p>
+            <p className="mono red">{t('Last step', 'آخر خطوة')}</p>
+            <p className="d3">{t('Where should we send your plan?', 'وين نرسل لك الخطة؟')}</p>
             <div className="gp-fields">
               <label>
-                <span className="mono">Your name (optional)</span>
+                <span className="mono">{t('Your name (optional)', 'اسمك (اختياري)')}</span>
                 <input tabIndex={step === 3 ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
               </label>
               <label>
-                <span className="mono">Email</span>
+                <span className="mono">{t('Email', 'الإيميل')}</span>
                 <input
                   tabIndex={step === 3 ? 0 : -1}
                   type="email"
+                  dir="ltr"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -134,9 +147,9 @@ export default function GamePlan() {
                 />
               </label>
             </div>
-            {tried && !isEmail(email) && <p className="gp-err">Please enter a valid email address.</p>}
+            {tried && !isEmail(email) && <p className="gp-err">{t('Please enter a valid email address.', 'اكتب إيميل صحيح لو سمحت.')}</p>}
             <button className="btn" type="submit" tabIndex={step === 3 ? 0 : -1} style={{ marginTop: 26 }}>
-              {'Build my game plan '}
+              {t('Build my game plan ', 'جهّز خطة لعبي ')}
               <span className="arr"><Icon name="ne" /></span>
             </button>
           </form>
@@ -144,25 +157,27 @@ export default function GamePlan() {
       )}
       {step > 0 && step < 4 && (
         <button type="button" className="gp-back mono" onClick={() => setStep(step - 1)}>
-          <Icon name="left" /> Back
+          <Icon name="left" /> {t('Back', 'رجوع')}
         </button>
       )}
       {step === 4 && plan && (
         <div className="gp-plan" aria-live="polite">
           <div className="gp-head">
-            <p className="mono red">Your game plan · ready</p>
-            <p className="d2">{name.trim() ? `${name.trim()}, here's your move.` : "Here's your move."}</p>
+            <p className="mono red">{t('Your game plan · ready', 'خطة لعبك · جاهزة')}</p>
+            <p className="d2">
+              {nm ? t(`${nm}, here's your move.`, `${nm}، هذي نقلتك.`) : t("Here's your move.", 'هذي نقلتك.')}
+            </p>
           </div>
           <div className="gp-grid">
             <section style={{ '--d': '0s' }}>
-              <p className="mono mute">The board</p>
+              <p className="mono mute">{t('The board', 'الرقعة')}</p>
               <p className="big">{plan.g.read}</p>
               <p className="mute" style={{ marginTop: 12 }}>
                 {plan.stageLine}
               </p>
             </section>
             <section style={{ '--d': '.12s' }}>
-              <p className="mono mute">Opening moves · first 30 days</p>
+              <p className="mono mute">{t('Opening moves · first 30 days', 'النقلات الافتتاحية · أول 30 يوم')}</p>
               <ol>
                 {plan.g.moves.map((m) => (
                   <li key={m}>{m}</li>
@@ -170,14 +185,14 @@ export default function GamePlan() {
               </ol>
             </section>
             <section style={{ '--d': '.24s' }}>
-              <p className="mono mute">The services we&apos;d play</p>
+              <p className="mono mute">{t("The services we'd play", 'الخدمات اللي نلعبها')}</p>
               <div className="movesvc">
                 {plan.g.services.map((s) => (
                   <span key={s}>{getService(s).name}</span>
                 ))}
               </div>
               <p className="mono mute" style={{ marginTop: 26 }}>
-                What we&apos;ll measure
+                {t("What we'll measure", 'وش بنقيس')}
               </p>
               <ul>
                 {plan.g.kpis.map((k) => (
@@ -186,26 +201,26 @@ export default function GamePlan() {
               </ul>
             </section>
             <section style={{ '--d': '.36s' }}>
-              <p className="mono red">Proof on the board</p>
+              <p className="mono red">{t('Proof on the board', 'دليل على الرقعة')}</p>
               <p className="big">{plan.g.proof.line}</p>
               <Link to={'/work/' + plan.g.proof.slug} className="tlink" style={{ marginTop: 18 }}>
-                {'See the case · '}
+                {t('See the case · ', 'شوف الحالة · ')}
                 {getProject(plan.g.proof.slug).short} <span className="arr"><Icon name="ne" /></span>
               </Link>
             </section>
           </div>
           <div className="gp-actions">
             <a className="btn" href={mailto}>
-              {'Send it to '}
+              {t('Send it to ', 'أرسلها إلى ')}
               {email.trim()} <span className="arr"><Icon name="ne" /></span>
             </a>
             <button type="button" className="tlink" onClick={copy}>
               {copied ? (
                 <>
-                  Copied <Icon name="check" />
+                  {t('Copied', 'تم النسخ')} <Icon name="check" />
                 </>
               ) : (
-                'Copy the plan'
+                t('Copy the plan', 'انسخ الخطة')
               )}
             </button>
             <button
@@ -218,12 +233,14 @@ export default function GamePlan() {
                 setStage(null);
               }}
             >
-              Start again
+              {t('Start again', 'ابدأ من جديد')}
             </button>
           </div>
           <p className="mono mute gp-note">
-            {'Prototype: this opens your email app with the plan ready to send, copied to '}
-            {CONTACT.email}. On the live site it arrives automatically.
+            {t(
+              `Prototype: this opens your email app with the plan ready to send, copied to ${CONTACT.email}. On the live site it arrives automatically.`,
+              `نسخة تجريبية: يفتح تطبيق الإيميل والخطة جاهزة للإرسال، مع نسخة إلى ${CONTACT.email}. في الموقع النهائي توصلك تلقائيًا.`,
+            )}
           </p>
         </div>
       )}

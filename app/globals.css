@@ -5317,7 +5317,8 @@ main {
 }
 .post-img {
   position: relative;
-  aspect-ratio: 4 / 3;
+  /* Blog API covers are 1200x644: same ratio, so the whole image shows. */
+  aspect-ratio: 1200 / 644;
   overflow: hidden;
   background: #111;
 }
@@ -5367,7 +5368,7 @@ main {
   align-items: end;
 }
 .post.big .post-img {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1200 / 644;
 }
 .post.big h3 {
   font-size: clamp(2.4rem, 4.4vw, 4.4rem);
@@ -6304,4 +6305,250 @@ body {
 /* CDN uploads inside the curated social grid */
 .socgrid .frame picture {
   display: block;
+}
+
+/* ---------------------------------------------------------------------------
+   Playbook articles written in the dashboard (rich text + section photos + FAQ)
+   --------------------------------------------------------------------------- */
+.art-rich {
+  display: contents;
+}
+.art-rich > * {
+  grid-column: 4 / span 6;
+}
+.art-body h3 {
+  font: 600 24px/1.2 var(--serif);
+  margin: 30px 0 10px;
+}
+.art-body ul,
+.art-body ol {
+  font-size: 20px;
+  line-height: 1.65;
+  font-weight: 300;
+  margin: 0 0 22px;
+  padding-left: 1.2em;
+}
+.art-body ul { list-style: disc; }
+.art-body ol { list-style: decimal; }
+.art-body li { margin-bottom: 6px; }
+.art-body li::marker { color: var(--red); }
+.art-body a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.art-body mark {
+  background: #ee2d2124;
+  color: inherit;
+  padding: 0 2px;
+}
+.art-body img,
+.art-body iframe {
+  max-width: 100%;
+  height: auto;
+}
+.art-rich img {
+  display: block;
+  margin: 30px 0;
+}
+.art-rich iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 30px 0;
+}
+.art-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 22px;
+  font-size: 16px;
+}
+.art-body th,
+.art-body td {
+  border: 1px solid var(--line-l);
+  padding: 10px 12px;
+  text-align: left;
+}
+.art-body th { font-weight: 600; }
+.art-body hr {
+  border-color: var(--line-l);
+  margin: 40px 0;
+}
+.art-photos {
+  grid-column: 3 / span 8;
+  display: grid;
+  gap: clamp(10px, 1.4vw, 18px);
+  margin: 20px 0 40px;
+}
+.art-photos.multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.art-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.art-photos figcaption {
+  margin-top: 8px;
+  color: var(--mute-l);
+  font-size: 12px;
+}
+.art-faq {
+  grid-column: 4 / span 6;
+  margin-top: 50px;
+  border-top: 1px solid var(--line-l);
+  padding-top: 20px;
+}
+.art-faq details {
+  border-bottom: 1px solid var(--line-l);
+  padding: 18px 0;
+}
+.art-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 19px;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.art-faq summary::-webkit-details-marker { display: none; }
+.art-faq summary::after {
+  content: "+";
+  color: var(--red);
+  font-weight: 400;
+  transition: transform 0.25s var(--ease);
+}
+.art-faq details[open] summary::after { transform: rotate(45deg); }
+.art-faq details > div { padding-top: 12px; }
+.art-faq details > div p { font-size: 18px; margin-bottom: 12px; }
+@media (max-width: 860px) {
+  .art-rich > *,
+  .art-photos,
+  .art-faq {
+    grid-column: 1 / -1;
+  }
+  .art-photos.multi { grid-template-columns: 1fr; }
+}
+
+/* ======================================================================
+   Arabic (/ar): right-to-left layout and Cairo as the main font.
+   Logical flow comes from <html dir="rtl">; these rules fix what the
+   Latin-only design assumed (tracking, tight display leading, arrows,
+   things that must stay left-to-right).
+   ====================================================================== */
+html[lang="ar"] {
+  --sans: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  --mono: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  --serif: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  --body: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+}
+/* Letter-spacing breaks Arabic letter joining. */
+html[lang="ar"] body *,
+html[lang="ar"] body *::before,
+html[lang="ar"] body *::after {
+  letter-spacing: 0 !important;
+}
+/* Arabic glyphs are taller than the Latin display fonts these headings were tuned for. */
+html[lang="ar"] :is(h1, h2, h3, .d1, .d2, .d3, .hk-title, .bignum) {
+  line-height: 1.25;
+}
+html[lang="ar"] :is(.mono, .lab) {
+  font-weight: 600;
+}
+/* Nohemi has no Arabic glyphs; the Arabic tagline rendered microscopic in its fallback. */
+html[lang="ar"] :is(.tagline, .tagline span, .tagline b) {
+  font-family: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+}
+/* Directional icons (arrows, chevrons) point the other way. */
+[dir="rtl"] .ic {
+  transform: scaleX(-1);
+}
+/* Keep these left-to-right: phone numbers, URLs, chess boards, media timelines, scrolling marquees. */
+[dir="rtl"] :is(.vp-bar, .vp-ctrl, .vp-controls, .mq, .lap-url, .board) {
+  direction: ltr;
+}
+[dir="rtl"] .mq-item {
+  direction: rtl;
+}
+/* Language switcher in the header and mobile menu: "عربي" needs an Arabic font and no tracking
+   (the nav links are uppercase, tracked and in a Latin-only font). */
+.nav a.lang-sw,
+.mnav a.lang-sw {
+  font-family: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  text-transform: none;
+  line-height: 1;
+  /* Cairo sits low next to the uppercase Latin labels: line its letters up with their capitals. */
+  position: relative;
+  top: -5px;
+}
+html[lang="ar"] .nav a.lang-sw,
+html[lang="ar"] .mnav a.lang-sw {
+  font-family: var(--font-nohemi), "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  top: 0;
+}
+/* Left-aligned Latin text becomes right-aligned. */
+[dir="rtl"] :is(.px-list button, .case-hero .t .ar, .proof .ar, .composer .q .opts button, .movelist button, .opplist button, .vlist button, .gp-opts button, .hk-copy .hx-sub, .ct-opts button, .art-body td) {
+  text-align: right;
+}
+/* The English name under an Arabic title reads left-to-right. */
+html[lang="ar"] .case-hero .t .ar {
+  text-align: right;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* Hero: the knight photo moves to the left side, facing the copy. */
+[dir="rtl"] .hk-knight {
+  right: auto;
+  left: 2%;
+  justify-content: flex-start;
+}
+/* `scale`, not `transform`: the breathe/kin animations own `transform` and would
+   cancel the flip (and leave the fade mask on the wrong side). */
+[dir="rtl"] .hk-knight img {
+  scale: -1 1;
+}
+/* Split headings clip each word for the reveal; give Arabic dots below the line (ي) room. */
+html[lang="ar"] .split .w {
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+}
+[dir="rtl"] .hk-l {
+  right: auto;
+  left: 30%;
+  transform: scaleX(-1);
+}
+/* Mirror the hero lighting too: the dark fade sits behind the copy (right),
+   the red glow and streak sit behind the knight (left). */
+[dir="rtl"] .hk-glow {
+  background:
+    radial-gradient(
+      30% 40% at calc(30% - var(--px, 0) * 20%) calc(42% + var(--py, 0) * 20%),
+      rgba(238, 45, 33, 0.2),
+      transparent 70%
+    ),
+    linear-gradient(270deg, #000 0%, rgba(0, 0, 0, 0.8) 30%, transparent 60%);
+}
+[dir="rtl"] .hk-streak img {
+  mask-image: radial-gradient(70% 80% at 28% 50%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 80% at 28% 50%, #000 20%, transparent 75%);
+}
+[dir="rtl"] .hk:after {
+  background:
+    linear-gradient(90deg, #000 0%, transparent 7%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, transparent 14%);
+}
+/* Cairo runs taller than Clash: a smaller title keeps the hero the same height as /en. */
+html[lang="ar"] .hk-title {
+  font-size: clamp(2.8rem, 6.2vw, 7.2rem);
+}
+@media (max-width: 860px) {
+  [dir="rtl"] .hk-knight {
+    left: -30vw;
+  }
+  [dir="rtl"] .hk-glow {
+    background: linear-gradient(0deg, #050404 10%, #05040499 60%, #0504044d);
+  }
 }

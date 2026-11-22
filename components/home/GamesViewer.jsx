@@ -4,11 +4,15 @@ import { useRef, useState } from 'react';
 import Link from '@/components/Link';
 import SplitText from '@/components/motion/SplitText';
 import Stage from '@/components/mockups/Stage';
-import { PROJECTS, getSector, getService } from '@/lib/data';
+import { useContent, useLang } from '@/components/lang';
+import { tr } from '@/lib/i18n';
 import Icon from '@/components/Icon';
 
 /** Home: "Games we've won" — tabbed project viewer (arrow keys supported). */
 export default function GamesViewer() {
+  const lang = useLang();
+  const t = tr(lang);
+  const { PROJECTS, getSector, getService } = useContent();
   const [i, setI] = useState(0);
   const list = useRef(null);
   const p = PROJECTS[i];
@@ -20,26 +24,26 @@ export default function GamesViewer() {
       <div className="wrap">
         <header className="shead grid">
           <div style={{ gridColumn: '1 / span 8' }}>
-            <p className="mono">Selected work · Healthcare</p>
-            <SplitText as="h2" className="d2" text={"Games\nwe've won."} accent={[1]} />
+            <p className="mono">{t('Selected work · Healthcare', 'أعمال مختارة · القطاع الصحي')}</p>
+            <SplitText as="h2" className="d2" text={t("Games\nwe've won.", 'ألعاب\nكسبناها.')} accent={[1]} />
           </div>
           <p className="lede mute" style={{ gridColumn: '9 / span 4', alignSelf: 'end' }}>
-            Real clients. Real work. Real numbers where they exist.
+            {t('Real clients. Real work. Real numbers where they exist.', 'عملاء حقيقيون. شغل حقيقي. وأرقام حقيقية متى ما توفرت.')}
           </p>
         </header>
         <div className="viewer">
           <ol
             className="vlist"
             role="tablist"
-            aria-label="Projects"
+            aria-label={t('Projects', 'المشاريع')}
             ref={list}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+              if (e.key === 'ArrowDown' || e.key === (lang === 'ar' ? 'ArrowLeft' : 'ArrowRight')) {
                 e.preventDefault();
                 select(i + 1);
                 focusTab((i + 1) % PROJECTS.length);
               }
-              if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+              if (e.key === 'ArrowUp' || e.key === (lang === 'ar' ? 'ArrowRight' : 'ArrowLeft')) {
                 e.preventDefault();
                 select(i - 1);
                 focusTab((i - 1 + PROJECTS.length) % PROJECTS.length);
@@ -69,15 +73,15 @@ export default function GamesViewer() {
             </div>
             <div key={p.slug + 'r'} className="vrec">
               <div>
-                <p className="mono mute">The board</p>
+                <p className="mono mute">{t('The board', 'الرقعة')}</p>
                 <p>{p.board}</p>
               </div>
               <div>
-                <p className="mono mute">Our move</p>
+                <p className="mono mute">{t('Our move', 'نقلتنا')}</p>
                 <p>{p.services.map((s) => getService(s).name).join(' · ')}</p>
               </div>
               <div className="res">
-                <p className="mono red">Result</p>
+                <p className="mono red">{t('Result', 'النتيجة')}</p>
                 {p.big ? (
                   <p>
                     <b className="bignum">{p.big}</b> {p.result}
@@ -88,20 +92,17 @@ export default function GamesViewer() {
               </div>
             </div>
             <div className="vnav">
-              <button type="button" onClick={() => select(i - 1)} aria-label="Previous project">
+              <button type="button" onClick={() => select(i - 1)} aria-label={t('Previous project', 'المشروع السابق')}>
                 <Icon name="left" />
               </button>
               <span className="mono mute">
-                {'Game '}
-                {i + 1}
-                {' of '}
-                {PROJECTS.length}
+                {t(`Game ${i + 1} of ${PROJECTS.length}`, `اللعبة ${i + 1} من ${PROJECTS.length}`)}
               </span>
-              <button type="button" onClick={() => select(i + 1)} aria-label="Next project">
+              <button type="button" onClick={() => select(i + 1)} aria-label={t('Next project', 'المشروع التالي')}>
                 <Icon name="right" />
               </button>
-              <Link to={'/work/' + p.slug} className="btn" style={{ marginLeft: 'auto' }} data-cursor="Open">
-                {'Open the full game '}
+              <Link to={'/work/' + p.slug} className="btn" style={{ marginInlineStart: 'auto' }} data-cursor={t('Open', 'افتح')}>
+                {t('Open the full game ', 'افتح اللعبة كاملة ')}
                 <span className="arr"><Icon name="ne" /></span>
               </Link>
             </div>

@@ -3,6 +3,21 @@
 import { CdnPicture } from '@/components/CdnMedia';
 import VideoPlayer from '@/components/VideoPlayer';
 import { useLightbox } from '@/components/Lightbox';
+import { useLang } from '@/components/lang';
+
+const LABELS_AR = {
+  '': 'أعمال مختارة',
+  designs: 'التصاميم',
+  social: 'السوشيال ميديا',
+  videos: 'الفيديوهات',
+  posts: 'المنشورات',
+  carousel: 'الكاروسيل',
+  banner: 'البانر',
+  'id-cards': 'بطاقات التعريف',
+  countdown: 'العد التنازلي',
+  'seamless-expo': 'معرض سيملس',
+  'screen-videos': 'فيديوهات الشاشات',
+};
 
 const LABELS = {
   '': 'Selected work',
@@ -18,10 +33,10 @@ const LABELS = {
   'screen-videos': 'Screen videos',
 };
 
-const label = (id) =>
+const label = (id, lang) =>
   id
     .split('/')
-    .map((part) => LABELS[part] ?? part.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()))
+    .map((part) => (lang === 'ar' ? LABELS_AR[part] : null) ?? LABELS[part] ?? part.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()))
     .join(' · ');
 
 // One tile shape per collection: the median image ratio, so most images are
@@ -38,6 +53,7 @@ function tileRatio(images) {
 /** Images + videos from the CDN, grouped by collection, in an even grid. Images open the lightbox. */
 export default function WorkGallery({ name, collections }) {
   const open = useLightbox();
+  const lang = useLang();
   const groups = collections
     .map((c) => ({ ...c, media: c.media.filter((m) => m.kind !== 'document') }))
     .filter((c) => c.media.length);
@@ -54,7 +70,7 @@ export default function WorkGallery({ name, collections }) {
         const cls = onlyVideos ? 'wgal wgal-videos' : Number(ratio) > 1.4 ? 'wgal wgal-wide' : 'wgal';
         return (
           <div key={c.id} className="wcol">
-            {groups.length > 1 && <h3 className="mono wcol-h">{label(c.id)}</h3>}
+            {groups.length > 1 && <h3 className="mono wcol-h">{label(c.id, lang)}</h3>}
             <div className={cls} style={{ '--ar': ratio }}>
               {c.media.map((m) =>
                 m.kind === 'video' ? (
@@ -67,7 +83,7 @@ export default function WorkGallery({ name, collections }) {
                     type="button"
                     className="frame zoomable wgal-item"
                     onClick={() => open(items, images.indexOf(m))}
-                    aria-label={`Enlarge: ${name} · ${m.alt}`}
+                    aria-label={`${lang === 'ar' ? 'تكبير' : 'Enlarge'}: ${name} · ${m.alt}`}
                   >
                     <CdnPicture media={m} alt={`${name} · ${m.alt}`} sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw" />
                   </button>

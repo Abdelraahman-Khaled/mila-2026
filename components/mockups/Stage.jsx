@@ -1,9 +1,12 @@
 import Img from '@/components/Img';
 import Laptop from './Laptop';
 import Phone from './Phone';
+import { useT } from '@/components/lang';
 
 /** Showcase for a project: laptop + phone for web work, a fan of phones otherwise. */
 export default function Stage({ p, small }) {
+  const t = useT();
+  const shotAlt = (kind) => p.short + (kind === 'video' ? t(' video cover', ' · غلاف فيديو') : t(' social design', ' · تصميم سوشيال'));
   const social = p.social || [];
   const video = p.video || [];
   const shots = [...social.map((src) => ({ src, kind: 'post' })), ...video.map((v) => ({ src: v.img, kind: 'video' }))];
@@ -13,25 +16,25 @@ export default function Stage({ p, small }) {
     return (
       <div className={'stage-m web' + (small ? ' sm' : '')}>
         <div className="st-lap">
-          <Laptop w={p.web[0]} alt={p.short + ' website, live site screenshot'} />
+          <Laptop w={p.web[0]} alt={p.short + t(' website, live site screenshot', ' · لقطة من الموقع المباشر')} />
         </div>
         {first && (
           <Phone
             src={first.src}
             kind={first.kind}
             handle={p.handle || p.short}
-            alt={p.short + (first.kind === 'video' ? ' video cover' : ' social design')}
+            alt={shotAlt(first.kind)}
             className="st-ph"
           />
         )}
         {!first && p.identity && (
           <div className="st-id">
-            <Img name={p.logo} alt={p.short + ' identity'} loading="lazy" />
+            <Img name={p.logo} alt={p.short + t(' identity', ' · الهوية')} loading="lazy" />
           </div>
         )}
         {!first && p.proof && (
           <div className="st-proof">
-            <Img name={p.proof.img} alt={'WhatsApp message from ' + p.short} loading="lazy" />
+            <Img name={p.proof.img} alt={t('WhatsApp message from ', 'رسالة واتساب من ') + p.short} loading="lazy" />
           </div>
         )}
       </div>
@@ -50,7 +53,7 @@ export default function Stage({ p, small }) {
           src={s.src}
           kind={s.kind}
           handle={p.handle || p.short}
-          alt={p.short + (s.kind === 'video' ? ' video cover' : ' social design')}
+          alt={shotAlt(s.kind)}
           className={'fan f' + i}
         />
       ))}
