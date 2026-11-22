@@ -2,14 +2,23 @@
 
 import { useState } from 'react';
 import PostCard from '@/components/PostCard';
+import Icon from '@/components/Icon';
 import { useT } from '@/components/lang';
+
+const PAGE = 9;
 
 /** Playbook header + filterable article grid (FinalCta is rendered by the page). */
 export default function PlaybookIndex({ articles = [] }) {
   const t = useT();
   const [kicker, setKicker] = useState('All');
+  const [shown, setShown] = useState(PAGE);
   const kickers = ['All', ...new Set(articles.map((a) => a.kicker))];
-  const list = articles.filter((a) => kicker === 'All' || a.kicker === kicker);
+  const all = articles.filter((a) => kicker === 'All' || a.kicker === kicker);
+  const list = all.slice(0, shown);
+  const filter = (k) => {
+    setKicker(k);
+    setShown(PAGE);
+  };
 
   return (
     <section className="env-ink">
@@ -35,7 +44,7 @@ export default function PlaybookIndex({ articles = [] }) {
             {kickers.length > 2 && (
               <div className="pb-filters" role="group" aria-label={t('Filter articles', 'تصفية المقالات')}>
                 {kickers.map((k) => (
-                  <button key={k} aria-pressed={kicker === k} onClick={() => setKicker(k)}>
+                  <button key={k} aria-pressed={kicker === k} onClick={() => filter(k)}>
                     {k === 'All' ? t('All', 'الكل') : k}
                   </button>
                 ))}
@@ -46,6 +55,16 @@ export default function PlaybookIndex({ articles = [] }) {
                 <PostCard key={a.slug + kicker} a={a} big={i === 0 && kicker === 'All'} />
               ))}
             </div>
+            {shown < all.length && (
+              <div className="pb-more">
+                <button type="button" className="btn" onClick={() => setShown((n) => n + PAGE)}>
+                  {t('Load more ', 'عرض المزيد ')}
+                  <span className="arr">
+                    <Icon name="down" />
+                  </span>
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
