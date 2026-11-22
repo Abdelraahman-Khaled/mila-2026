@@ -7,7 +7,7 @@ import { localize } from '@/lib/i18n';
 /**
  * Internal link. Real hrefs (crawlable, prefetched by Next.js), but a plain
  * click runs the site's page-wipe transition instead of an instant swap.
- * `to` is the unprefixed path (/work); on the Arabic pages it gets /ar.
+ * `to` is the unprefixed path (/work); it gets the page's language prefix (/en/work, /ar/work).
  * `hrefLang` forces a language (used by the language switcher).
  * `current`: true = exact match, string = prefix match (for aria-current).
  */

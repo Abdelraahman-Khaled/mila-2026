@@ -1,23 +1,17 @@
 import { NextResponse } from 'next/server';
 
-// English is served at the plain URLs (/work), Arabic under /ar (/ar/work).
-// Every page lives in app/[lang], so English requests are rewritten to /en/...
-// internally; the URL in the browser stays /work. /en/... is redirected away
+// Both languages are served under their prefix: /en/work and /ar/work.
+// Every page lives in app/[lang], so prefixed requests pass straight through.
+// Unprefixed URLs (/work, old links, the bare domain) are redirected to /en/...
 // so each English page has a single address.
 export function proxy(request) {
   const { pathname } = request.nextUrl;
 
-  if (pathname === '/ar' || pathname.startsWith('/ar/')) return NextResponse.next();
-
-  if (pathname === '/en' || pathname.startsWith('/en/')) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname.slice(3) || '/';
-    return NextResponse.redirect(url, 308);
-  }
+  if (/^\/(en|ar)(\/|$)/.test(pathname)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = '/en' + (pathname === '/' ? '' : pathname);
-  return NextResponse.rewrite(url);
+  return NextResponse.redirect(url, 308);
 }
 
 export const config = {

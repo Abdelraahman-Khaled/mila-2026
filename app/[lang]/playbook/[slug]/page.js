@@ -31,9 +31,9 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical: localize(`/playbook/${a.slug}`, lang),
       languages: {
-        en: `/playbook/${a.slugs.en}`,
+        en: localize(`/playbook/${a.slugs.en}`, 'en'),
         ar: localize(`/playbook/${a.slugs.ar}`, 'ar'),
-        'x-default': `/playbook/${a.slugs.en}`,
+        'x-default': localize(`/playbook/${a.slugs.en}`, 'en'),
       },
     },
     openGraph: {

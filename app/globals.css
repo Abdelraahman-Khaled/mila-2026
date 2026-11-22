@@ -2132,6 +2132,8 @@ dialog.lb::backdrop {
     position: static;
     grid-row: auto;
     margin-bottom: 20px;
+    /* The desktop rule pins it to two columns with !important. */
+    grid-column: 1 / -1 !important;
   }
 }
 @media (max-width: 860px) {
@@ -5420,6 +5422,41 @@ main {
 }
 .art-cover .lede {
   color: #d9d3cf;
+}
+/* Article hero: API titles run long, so a wider measure and a smaller cap keep
+   them to two lines instead of a narrow three-line stack. */
+/* Blog API covers have the post title baked into their bottom band (and the old
+   logo in the top corner); fade the bottom so that text never sits behind ours. */
+.art-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #0b0a0a 0%, #0b0a0ad9 30%, #0b0a0a00 70%);
+  pointer-events: none;
+}
+@media (max-width: 860px) {
+  .art-cover::after {
+    background: linear-gradient(to top, #0b0a0a 0%, #0b0a0af2 45%, #0b0a0a80 75%, #0b0a0a40 100%);
+  }
+}
+.art-cover .art-head {
+  z-index: 1;
+}
+.art-cover .art-head h1 {
+  max-width: 20ch;
+  font-size: clamp(2.4rem, 4.8vw, 5rem);
+  text-wrap: balance;
+}
+.art-cover .art-head .lede {
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+html[lang="ar"] .art-cover .art-head h1 {
+  max-width: 24ch;
+  line-height: 1.2;
+}
+html[lang="ar"] .art-cover .art-head .lede {
+  line-height: 1.8;
 }
 @media (max-width: 860px) {
   .pb-grid,

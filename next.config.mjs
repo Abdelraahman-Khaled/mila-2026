@@ -15,11 +15,18 @@ const nextConfig = {
   },
   async redirects() {
     // The original hash router also accepted /insights as an alias of /playbook.
+    // Unprefixed sources land on English; proxy.js would otherwise add /en in a second hop.
     return [
-      { source: '/insights', destination: '/playbook', permanent: true },
-      { source: '/insights/:slug', destination: '/playbook/:slug', permanent: true },
+      { source: '/insights', destination: '/en/playbook', permanent: true },
+      { source: '/insights/:slug', destination: '/en/playbook/:slug', permanent: true },
+      { source: '/:lang(en|ar)/insights', destination: '/:lang/playbook', permanent: true },
+      { source: '/:lang(en|ar)/insights/:slug', destination: '/:lang/playbook/:slug', permanent: true },
+      // The old site's blog (same posts and slugs, same blog API).
+      { source: '/:lang(en|ar)/blog', destination: '/:lang/playbook', permanent: true },
+      { source: '/:lang(en|ar)/blog/:slug', destination: '/:lang/playbook/:slug', permanent: true },
       // The Dr. Ahmed Alghamdi uploads belong to the Qawam case study.
-      { source: '/work/dr-elghamdi', destination: '/work/qawam', permanent: true },
+      { source: '/work/dr-elghamdi', destination: '/en/work/qawam', permanent: true },
+      { source: '/:lang(en|ar)/work/dr-elghamdi', destination: '/:lang/work/qawam', permanent: true },
     ];
   },
   async rewrites() {
