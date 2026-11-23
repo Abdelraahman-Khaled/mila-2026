@@ -57,7 +57,7 @@ export default function WorkProject({ project: p, next }) {
           <header className="shead">
             <p className="mono">{t('The work', 'الأعمال')}</p>
             <h2 id="h-gal" className="d2">
-              {t('On the board.', 'على الرقعة.')}
+              {name}.
             </h2>
           </header>
           <WorkGallery name={name} collections={p.collections} />

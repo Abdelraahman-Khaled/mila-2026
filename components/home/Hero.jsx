@@ -33,7 +33,7 @@ export default function Hero() {
       </svg>
       <div className="wrap hk-copy">
         <p className="mono hx-eye">{t('Marketing agency · KSA · UAE · UK', 'وكالة تسويق · السعودية · الإمارات · بريطانيا')}</p>
-        <SplitText as="h1" className="hk-title" text={t('Make the move\nthey never\nsaw coming.', 'العب النقلة\nاللي ما\nتوقعوها.')} accent={[2]} />
+        <SplitText as="h1" className="hk-title" text={t('Make the move\nthey never\nsaw coming.', 'اسبقهم \nبنقلة ما\nتوقعوها.')} accent={[2]} />
         <p className="hx-sub">
           {t("We're a marketing agency with a business mind. ", 'وكالة تسويق بعقلية بزنس. ')}
           <Rotator words={words} />
@@ -52,7 +52,7 @@ export default function Hero() {
               scrollToTarget(document.getElementById('plan'));
             }}
           >
-            {t('Get your free game plan ', 'خذ خطة لعبك المجانية ')}
+            {t('Get your free game plan ', 'خذ خطتك التسويقية المجانية ')}
             <span className="arr"><Icon name="down" /></span>
           </a>
         </div>

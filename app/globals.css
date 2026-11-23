@@ -2706,14 +2706,31 @@ dialog.lb::backdrop {
   overflow: hidden;
   background: var(--ink);
 }
-.btile-img img {
+.btile-img {
+  position: relative;
+}
+.btile-bg,
+.btile-fg {
+  position: absolute;
+  inset: 0;
+}
+.btile-bg :is(picture, img),
+.btile-fg :is(picture, img) {
+  display: block;
   width: 100%;
   height: 100%;
+}
+/* Blurred copy fills the frame; the real image sits on top, uncropped. */
+.btile-bg img {
   object-fit: cover;
-  object-position: top;
+  filter: blur(22px) brightness(0.55) saturate(1.2);
+  transform: scale(1.25);
+}
+.btile-fg img {
+  object-fit: contain;
   transition: transform 0.6s var(--ease);
 }
-.btile:hover .btile-img img {
+.btile:hover .btile-fg img {
   transform: scale(1.04);
 }
 .btile-t {
@@ -6011,12 +6028,19 @@ body {
 .gcard:hover .gimg.gcover img {
   transform: scale(1.03);
 }
-.wp-cover img {
+/* Project cover: always a 16:9 frame. Landscape covers fit it as-is; a
+   portrait upload fills it (cropped, centred) instead of being stretched. */
+picture.wp-cover {
+  display: block;
+}
+.wp-cover img,
+img.wp-cover {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 82vh;
-  object-fit: contain;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
 }
 .wcol + .wcol {
   margin-top: clamp(48px, 6vw, 84px);
@@ -6600,7 +6624,13 @@ html[lang="ar"] .split .w {
 }
 /* Cairo runs taller than Clash: a smaller title keeps the hero the same height as /en. */
 html[lang="ar"] .hk-title {
-  font-size: clamp(2.8rem, 6.2vw, 7.2rem);
+  font-size: clamp(2.4rem, 4.6vw, 5.4rem);
+  line-height: 1.2;
+}
+@media (max-width: 860px) {
+  html[lang="ar"] .hk-title {
+    font-size: clamp(2.2rem, 10vw, 3.4rem);
+  }
 }
 @media (max-width: 860px) {
   [dir="rtl"] .hk-knight {
@@ -6693,5 +6723,70 @@ html[lang="ar"] .hk-title {
   .art-toc details[open] ol {
     margin-top: 14px;
     max-height: none;
+  }
+}
+
+/* Arabic headings: Cairo is taller and heavier than Clash Display, so the
+   Arabic pages use ~80% of the English heading sizes. */
+html[lang="ar"] .d1 {
+  font-size: clamp(2.4rem, 5.4vw, 6rem);
+}
+html[lang="ar"] .d2 {
+  font-size: clamp(2rem, 4.2vw, 4.6rem);
+}
+html[lang="ar"] .d3 {
+  font-size: clamp(1.5rem, 2.3vw, 2.3rem);
+}
+html[lang="ar"] :is(.pgame-out .d3, .pgame-intro .d3, .composer .q .d3) {
+  font-size: clamp(1.6rem, 2.5vw, 2.5rem);
+}
+html[lang="ar"] .gp-q .d3 {
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
+}
+html[lang="ar"] .ct-step .d3 {
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+}
+html[lang="ar"] .hero2-copy h1 {
+  font-size: clamp(2.6rem, 4.6vw, 5.2rem);
+}
+html[lang="ar"] .art-cover .art-head h1 {
+  font-size: clamp(2rem, 3.8vw, 4rem);
+}
+html[lang="ar"] .art-body h2 {
+  font-size: 30px;
+}
+html[lang="ar"] .art-body h3 {
+  font-size: 21px;
+}
+html[lang="ar"] .btile-t h3 {
+  font-size: 27px;
+}
+html[lang="ar"] .gcard h3 {
+  font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+}
+html[lang="ar"] .record h3 {
+  font-size: 30px;
+}
+html[lang="ar"] .post-t h3 {
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+}
+html[lang="ar"] .post.big h3 {
+  font-size: clamp(1.9rem, 3.5vw, 3.5rem);
+}
+html[lang="ar"] :is(.principle h3, .svrow h3) {
+  font-size: clamp(1.6rem, 2.8vw, 2.7rem);
+}
+html[lang="ar"] .how-step h3 {
+  font-size: clamp(1.6rem, 2.4vw, 2.4rem);
+}
+html[lang="ar"] .irow h3 {
+  font-size: clamp(1.6rem, 3.5vw, 3.3rem);
+}
+@media (max-width: 860px) {
+  html[lang="ar"] .art-body h2 {
+    font-size: 26px;
+  }
+  html[lang="ar"] .btile-t h3 {
+    font-size: 24px;
   }
 }

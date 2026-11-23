@@ -197,10 +197,10 @@ export default function ServicesGame({ initial }) {
           </div>
         ) : (
           <div className="pgame-intro">
-            <p className="mono red">{t('How to play', 'طريقة اللعب')}</p>
-            <p className="d3">{t('Every opponent is a real business problem.', 'كل خصم هو مشكلة بزنس حقيقية.')}</p>
+            <p className="mono red">{t('How to play', 'خدمات التسويق الرقمي')}</p>
+            <p className="d3">{t('Every opponent is a real business problem.', 'كل مشكلة لها حل واضح.')}</p>
             <p className="mute" style={{ marginTop: 16 }}>
-              {t('Pick one. The knight takes it and shows you our move.', 'اختر وحدة. الحصان ياخذها ويوريك نقلتنا.')}
+              {t('Pick one. The knight takes it and shows you our move.', 'اختر وحدة، ونوريك كيف نتعامل معها.')}
             </p>
           </div>
         )}

@@ -85,9 +85,9 @@ export default function HomePage({ articles = [], extra = [] }) {
   ];
 
   const STEPS = [
-    [1, t('Read the board', 'اقرأ الرقعة'), t('We study the business first: the market, the competition, the numbers.', 'ندرس البزنس أولًا: السوق، المنافسين، والأرقام.')],
-    [2, t('Find the move', 'جد النقلة'), t('We choose the one move that changes the outcome, not ten that make noise.', 'نختار النقلة الوحيدة اللي تغيّر النتيجة، مو عشر نقلات تعمل ضجيج.')],
-    [3, t('Checkmate', 'كش ملك'), t('We measure what the business feels: rankings, enquiries, conversations.', 'نقيس اللي يحس فيه البزنس: الترتيب، الاستفسارات، والمحادثات.')],
+    [1, t('Read the board', 'اقرأ السوق'), t('We study the business first: the market, the competition, the numbers.', 'ندرس البزنس أولًا: السوق، المنافسين، والأرقام.')],
+    [2, t('Find the move', 'اختر النقلة'), t('We choose the one move that changes the outcome, not ten that make noise.', 'نختار النقلة الوحيدة اللي تغيّر النتيجة، مو عشر نقلات تعمل ضجيج.')],
+    [3, t('Checkmate', 'كش ملك'), t('We measure what the business feels: rankings, enquiries, conversations.', 'نقيس اللي ينعكس على البزنس: الترتيب، الاستفسارات، والمحادثات.')],
   ];
 
   return (
@@ -104,13 +104,13 @@ export default function HomePage({ articles = [], extra = [] }) {
               <SplitText
                 as="h2"
                 className="d2"
-                text={t('Others push\npawns.\nWe play the knight.', 'غيرنا يحرّك\nالبيادق.\nونحن نلعب بالحصان.')}
+                text={t('Others push\npawns.\nWe play the knight.', 'غيرنا يهتم\nبالكمية.\nواحنا نهتم بالنتيجة.')}
                 accent={[2]}
               />
               <p className="lede mute" style={{ marginTop: 28 }}>
                 {t(
                   "More isn't a strategy. We find the one move that changes the outcome, then measure it the way your business does.",
-                  'الكثرة مو استراتيجية. نجد النقلة الوحيدة اللي تغيّر النتيجة، ونقيسها بنفس الطريقة اللي يقيس فيها بزنسك.',
+                  'الكثرة مو استراتيجية. نركّز على الخطوة اللي تفرق فعلًا، ونقيسها بالأرقام اللي تهم بزنسك.',
                 )}
               </p>
             </div>
@@ -123,7 +123,7 @@ export default function HomePage({ articles = [], extra = [] }) {
         <section className="sec env-deep clients" aria-labelledby="h-cl">
           <div className="wrap">
             <header className="cl-head">
-              <SplitText as="h2" className="d2" text={t('Brands that\ntrust the move.', 'علامات\nتثق في النقلة.')} accent={[1]} />
+              <SplitText as="h2" className="d2" text={t('Brands that\ntrust the move.', 'علامات\nوثقت فينا.')} accent={[1]} />
               <div className="cl-count">
                 <b className="bignum">
                   <CountUp to={CLIENT_COUNT} suffix="+" />
@@ -205,12 +205,12 @@ export default function HomePage({ articles = [], extra = [] }) {
             <header className="shead grid">
               <div style={{ gridColumn: '1 / span 8' }}>
                 <p className="mono">{t('Services', 'خدماتنا')}</p>
-                <SplitText as="h2" className="d2" text={t('Your problem is\nthe opponent.', 'مشكلتك هي\nالخصم.')} accent={[1]} />
+                <SplitText as="h2" className="d2" text={t('Your problem is\nthe opponent.', 'وش اللي يوقف\nنمو بزنسك؟')} accent={[1]} />
               </div>
               <p className="lede mute" style={{ gridColumn: '9 / span 4', alignSelf: 'end' }}>
                 {t(
                   "Take a piece to see which services we'd play, and where we've played them.",
-                  'خذ قطعة وشوف أي خدمات نلعبها، ووين لعبناها قبل.',
+                  'اختر التحدي اللي تواجهه، وشوف الخدمة اللي تحله ونتائجنا مع عملاء قبلك.',
                 )}
               </p>
             </header>
@@ -224,18 +224,18 @@ export default function HomePage({ articles = [], extra = [] }) {
           <div className="wrap">
             <header className="shead grid">
               <div style={{ gridColumn: '1 / span 8' }}>
-                <p className="mono">{t('Free tool', 'أداة مجانية')}</p>
+                <p className="mono">{t('Free tool', 'ابدأ من هنا')}</p>
                 <SplitText
                   as="h2"
                   className="d2"
-                  text={t('Get your game plan.\nFree, in 60 seconds.', 'خذ خطة لعبك.\nمجانًا، في 60 ثانية.')}
+                  text={t('Get your game plan.\nFree, in 60 seconds.', 'خذ خطتك التسويقية.\nمجانًا، في 60 ثانية.')}
                   accent={[1]}
                 />
               </div>
               <p className="lede mute" style={{ gridColumn: '9 / span 4', alignSelf: 'end' }}>
                 {t(
                   'Three questions. A written plan with the moves, the services and what to measure.',
-                  'ثلاثة أسئلة. وخطة مكتوبة فيها النقلات، والخدمات، وإيش تقيس.',
+                  'ثلاثة أسئلة، وتوصلك خطة مكتوبة فيها الخطوات، والخدمات، وإيش تقيس.',
                 )}
               </p>
             </header>
@@ -249,17 +249,23 @@ export default function HomePage({ articles = [], extra = [] }) {
           <div className="wrap">
             <header className="shead">
               <p className="mono">{t('Industries', 'القطاعات')}</p>
-              <SplitText as="h2" className="d2" text={t('Choose your\nboard.', 'اختر\nرقعتك.')} accent={[1]} />
+              <SplitText as="h2" className="d2" text={t('Choose your\nboard.', 'اختر\nقطاعك.')} accent={[1]} />
             </header>
             <div className="boards">
               {boards.map((b) => (
                 <Link key={b.id} to={b.to} className="btile rv" data-cursor={t('Open', 'افتح')}>
+                  {/* Covers come in every shape (site screenshots, square and portrait posts),
+                      so the whole image is shown over a blurred copy of itself. */}
                   <div className="btile-img">
-                    {b.asset ? (
-                      <Img name={b.asset} alt="" loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
-                    ) : (
-                      <CdnPicture media={b.media} alt="" sizes="(max-width: 860px) 100vw, 33vw" />
-                    )}
+                    {[true, false].map((bg) => (
+                      <div key={String(bg)} className={bg ? 'btile-bg' : 'btile-fg'} aria-hidden={bg || undefined}>
+                        {b.asset ? (
+                          <Img name={b.asset} alt="" loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
+                        ) : (
+                          <CdnPicture media={b.media} alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+                        )}
+                      </div>
+                    ))}
                   </div>
                   <div className="btile-t">
                     <p className="mono mute">

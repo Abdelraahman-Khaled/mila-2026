@@ -14,12 +14,12 @@ export default function ApproachPage() {
 
   const PRINCIPLES = [
     [
-      t('Move 1 · Read the board.', 'النقلة 1 · اقرأ الرقعة.'),
+      t('Move 1 · Read the board.', 'النقلة 1 · اقرأ السوق.'),
       t('Every engagement starts with the business question, not the content calendar.', 'كل تعاون يبدأ بسؤال البزنس، مو بجدول المحتوى.'),
       1,
     ],
     [
-      t('Move 2 · Find the move.', 'النقلة 2 · جد النقلة.'),
+      t('Move 2 · Find the move.', 'النقلة 2 · اختر النقلة.'),
       t('One well-chosen move beats ten channels running at half strength.', 'نقلة واحدة مدروسة أقوى من عشر قنوات شغالة بنص طاقتها.'),
       2,
     ],
@@ -27,7 +27,7 @@ export default function ApproachPage() {
       t('Move 3 · Checkmate.', 'النقلة 3 · كش ملك.'),
       t(
         'We measure what the business feels: page-one rankings, enquiries, conversations.',
-        'نقيس اللي يحس فيه البزنس: الظهور في الصفحة الأولى، الاستفسارات، والمحادثات.',
+        'نقيس اللي ينعكس على البزنس: الظهور في الصفحة الأولى، الاستفسارات، والمحادثات.',
       ),
       3,
     ],
