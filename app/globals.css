@@ -1994,7 +1994,8 @@ footer.ft {
 }
 .art-meta {
   grid-column: 1 / span 2 !important;
-  grid-row: 1 / span 20;
+  /* Spans every row so it stays sticky for the whole article. */
+  grid-row: 1 / span 999;
   position: sticky;
   top: calc(var(--head) + 30px);
   align-self: start;
@@ -6607,5 +6608,90 @@ html[lang="ar"] .hk-title {
   }
   [dir="rtl"] .hk-glow {
     background: linear-gradient(0deg, #050404 10%, #05040499 60%, #0504044d);
+  }
+}
+
+/* Article table of contents (components/ArticleToc.jsx), inside .art-meta. */
+.art-toc {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-l);
+}
+.art-toc summary {
+  list-style: none;
+  cursor: default;
+  margin-bottom: 14px;
+  color: var(--ink, #181617);
+  font-weight: 600;
+}
+.art-toc summary::-webkit-details-marker {
+  display: none;
+}
+.art-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: calc(100vh - var(--head) - 260px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.art-toc li + li {
+  margin-top: 2px;
+}
+.art-toc a {
+  display: block;
+  padding: 7px 0 7px 12px;
+  border-left: 2px solid transparent;
+  font: 400 13px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mute-l);
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+.art-toc a:hover {
+  color: var(--ink, #181617);
+}
+.art-toc a[aria-current] {
+  color: var(--red);
+  border-left-color: var(--red);
+}
+[dir="rtl"] .art-toc a {
+  padding: 7px 12px 7px 0;
+  border-left: 0;
+  border-right: 2px solid transparent;
+  font-family: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.6;
+}
+[dir="rtl"] .art-toc a[aria-current] {
+  border-right-color: var(--red);
+}
+.art-body h2[id],
+.art-faq h2 {
+  scroll-margin-top: calc(var(--head) + 30px);
+}
+@media (max-width: 1080px) {
+  .art-toc {
+    margin-top: 24px;
+  }
+  .art-toc summary {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .art-toc summary::after {
+    content: "+";
+    font-size: 18px;
+    line-height: 1;
+  }
+  .art-toc details[open] summary::after {
+    content: "−";
+  }
+  .art-toc details[open] ol {
+    margin-top: 14px;
+    max-height: none;
   }
 }

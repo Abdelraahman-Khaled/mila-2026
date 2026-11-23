@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import Link from '@/components/Link';
 import PostCard from '@/components/PostCard';
 import Tagline from '@/components/Tagline';
+import ArticleToc from '@/components/ArticleToc';
 import { localize, tr } from '@/lib/i18n';
 
 const SITE = (process.env.SITE_URL || 'https://mila-knight.com').replace(/\/+$/, '');
@@ -83,6 +84,12 @@ export default function ArticlePage({ article: t, more = [], lang = 'en' }) {
             <br />
             <br />
             <Tagline />
+            <ArticleToc
+              items={[
+                ...(t.toc || []),
+                ...(t.faqs.length > 0 ? [{ id: 'art-faq-h', title: tx('Questions we get asked', 'أسئلة تجينا كثير') }] : []),
+              ]}
+            />
           </aside>
           {t.sections.map((s) => (
             <Fragment key={s.id}>
