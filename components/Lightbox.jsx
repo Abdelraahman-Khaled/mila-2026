@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { lockScroll } from '@/lib/scroll';
 import Img from './Img';
 import { CdnPicture } from './CdnMedia';
 import Icon from './Icon';
@@ -16,10 +17,20 @@ export default function LightboxProvider({ children }) {
   const [state, setState] = useState({ items: [], i: 0 });
   const ar = useLang() === 'ar';
 
+  const unlock = useRef(null);
   const open = useCallback((items, i) => {
     setState({ items, i });
-    dialog.current?.showModal();
+    const d = dialog.current;
+    if (!d || d.open) return;
+    d.showModal();
+    // Keep the wheel from scrolling the page behind the viewer.
+    unlock.current = lockScroll();
   }, []);
+  const onClose = () => {
+    unlock.current?.();
+    unlock.current = null;
+  };
+  useEffect(() => () => unlock.current?.(), []);
   const step = (d) => setState((s) => ({ ...s, i: (s.i + d + s.items.length) % s.items.length }));
   const cur = state.items[state.i];
 
@@ -30,6 +41,8 @@ export default function LightboxProvider({ children }) {
         ref={dialog}
         className="lb"
         aria-label={ar ? 'عارض الصور' : 'Image viewer'}
+        onClose={onClose}
+        data-lenis-prevent
         onKeyDown={(e) => {
           // In RTL the next image is to the left.
           if (e.key === 'ArrowRight') step(ar ? -1 : 1);

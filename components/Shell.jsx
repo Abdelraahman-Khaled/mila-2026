@@ -12,6 +12,8 @@ import { describeRoute } from '@/lib/routes';
 import { localize, splitLocale } from '@/lib/i18n';
 import { LangContext } from './lang';
 import { reducedMotion } from '@/lib/motion';
+import { lockScroll, scrollToTarget } from '@/lib/scroll';
+import SmoothScroll from './motion/SmoothScroll';
 
 const WIPE_FRAMES = [
   { transform: 'translate(0, 101%)' },
@@ -23,7 +25,7 @@ const WIPE_MS = 780;
 const SWAP_AT = 360; // page swaps while the wipe fully covers the screen
 const HOLD_AT = Math.round(WIPE_MS * 0.56) - 8; // pause here if the next page isn't ready yet
 
-const scrollTop = (smooth) => window.scrollTo({ top: 0, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+const scrollTop = (smooth) => scrollToTarget(0, { smooth });
 
 export default function Shell({ children, footer }) {
   const fullPath = usePathname() || '/';
@@ -67,6 +69,9 @@ export default function Shell({ children, footer }) {
       if (p.anim.playState === 'paused') p.anim.play();
     }
   }, [pathname, route.key, route.title, route.desc]);
+
+  // The mobile menu covers the page: don't let the wheel scroll what's behind it.
+  useEffect(() => (menu ? lockScroll() : undefined), [menu]);
 
   const go = useCallback(
     (target, opts = {}) => {
@@ -133,6 +138,7 @@ export default function Shell({ children, footer }) {
         <div className="wipe" ref={wipe} aria-hidden="true">
           <span ref={wipeLabel} />
         </div>
+        <SmoothScroll />
         <MotionLayer />
         <Intro />
         <RevealManager />

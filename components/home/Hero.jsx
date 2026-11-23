@@ -7,7 +7,7 @@ import Rotator from '@/components/motion/Rotator';
 import SplitText from '@/components/motion/SplitText';
 import useParallax from '@/components/motion/useParallax';
 import { useContent, useT } from '@/components/lang';
-import { reducedMotion } from '@/lib/motion';
+import { scrollToTarget } from '@/lib/scroll';
 import Icon from '@/components/Icon';
 
 export default function Hero() {
@@ -49,7 +49,7 @@ export default function Hero() {
             className="tlink magnet"
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById('plan')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+              scrollToTarget(document.getElementById('plan'));
             }}
           >
             {t('Get your free game plan ', 'خذ خطة لعبك المجانية ')}
