@@ -6790,3 +6790,53 @@ html[lang="ar"] .irow h3 {
     font-size: 24px;
   }
 }
+
+/* Laptop mockups: the render already includes the frame and has ~5% transparent
+   margin on each side, so it is widened to sit where the CSS laptop's base sat. */
+.lap-mock img {
+  display: block;
+  width: 112%;
+  max-width: none;
+  height: auto;
+  margin-inline: -6%;
+}
+/* A laptop with no phone beside it is centred in the stage. */
+.stage-m.web .st-lap:only-child {
+  left: 50%;
+  top: 50%;
+  width: 86%;
+  transform: translate(-50%, -50%);
+}
+
+/* Project-page campaign banner, in the stage under the title (where the laptop sits). */
+.wp-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  box-shadow: 0 40px 70px -30px #000000bf;
+}
+
+/* Cover cards: the checkered board gives way to a blurred, darkened copy of
+   the image itself, so the frame takes the image's colours. */
+.gcard .gimg.gcover:before {
+  display: none;
+}
+.gcard .gimg.gcover .gc-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.gcard .gimg.gcover .gc-bg picture {
+  position: absolute;
+  inset: 0;
+}
+.gcard .gimg.gcover .gc-bg img {
+  object-fit: cover;
+  filter: blur(26px) brightness(0.6) saturate(1.2);
+  transform: scale(1.3);
+}
+.gcard:hover .gimg.gcover .gc-bg img {
+  transform: scale(1.3);
+}

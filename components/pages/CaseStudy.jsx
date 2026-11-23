@@ -5,6 +5,7 @@ import Link from '@/components/Link';
 import Laptop from '@/components/mockups/Laptop';
 import Phone from '@/components/mockups/Phone';
 import Stage from '@/components/mockups/Stage';
+import { LAPTOP } from '@/lib/assets';
 import { ProofShot, SocialGrid } from './CaseGallery';
 import WorkGallery from './WorkGallery';
 import { useContent, useLang } from '@/components/lang';
@@ -138,16 +139,18 @@ export default function CaseStudy({ project: t, media, next }) {
             </div>
           )}
 
-          {t.web && (
+          {(t.web || LAPTOP[t.slug]) && (
             <div className="evgroup">
               <p className="mono">
                 <span>{tx('Website · live site screenshot', 'الموقع · لقطة من الموقع المباشر')}</span>
-                <a href={t.web[0].href} {...ext}>
-                  {t.web[0].url} <Icon name="ne" />
-                </a>
+                {t.web && (
+                  <a href={t.web[0].href} {...ext}>
+                    {t.web[0].url} <Icon name="ne" />
+                  </a>
+                )}
               </p>
               <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-                <Laptop w={t.web[0]} alt={tx(t.short + ' website', 'موقع ' + t.short)} zoom />
+                <Laptop w={t.web?.[0]} mockup={LAPTOP[t.slug]} alt={tx(t.short + ' website', 'موقع ' + t.short)} zoom />
               </div>
             </div>
           )}

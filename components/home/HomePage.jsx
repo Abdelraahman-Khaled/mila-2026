@@ -18,6 +18,7 @@ import GamesViewer from './GamesViewer';
 import Icon from '@/components/Icon';
 import { useContent, useLang } from '@/components/lang';
 import { CdnPicture } from '@/components/CdnMedia';
+import { BANNER } from '@/lib/assets';
 import { categoryName, plural, tr } from '@/lib/i18n';
 
 const logo = ([key, name]) => (
@@ -54,6 +55,8 @@ export default function HomePage({ articles = [], extra = [] }) {
         to: '/work/sector/' + s.id,
         label: categoryName(lang, games[0]?.category),
         name: s.name,
+        // A campaign banner (if any project in the board has one) wins over the first cover.
+        asset: BANNER[games.find((p) => BANNER[p.slug])?.slug],
         media: games[0]?.cover,
         count: games.length,
         names: games.map(dbName),
@@ -67,6 +70,8 @@ export default function HomePage({ articles = [], extra = [] }) {
         to: '/work',
         label: t('Other sectors', 'قطاعات أخرى'),
         name: t('Beyond healthcare', 'خارج القطاع الصحي'),
+        // A campaign banner (if any project in the board has one) wins over the first cover.
+        asset: BANNER[games.find((p) => BANNER[p.slug])?.slug],
         media: games[0]?.cover,
         count: games.length,
         names: games.map(dbName),

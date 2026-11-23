@@ -2,6 +2,7 @@ import Img from '@/components/Img';
 import Laptop from './Laptop';
 import Phone from './Phone';
 import { useT } from '@/components/lang';
+import { LAPTOP } from '@/lib/assets';
 
 /** Showcase for a project: laptop + phone for web work, a fan of phones otherwise. */
 export default function Stage({ p, small }) {
@@ -11,12 +12,13 @@ export default function Stage({ p, small }) {
   const video = p.video || [];
   const shots = [...social.map((src) => ({ src, kind: 'post' })), ...video.map((v) => ({ src: v.img, kind: 'video' }))];
 
-  if (p.web) {
+  const mockup = LAPTOP[p.slug];
+  if (p.web || mockup) {
     const first = shots[0];
     return (
       <div className={'stage-m web' + (small ? ' sm' : '')}>
         <div className="st-lap">
-          <Laptop w={p.web[0]} alt={p.short + t(' website, live site screenshot', ' · لقطة من الموقع المباشر')} />
+          <Laptop w={p.web?.[0]} mockup={mockup} alt={p.short + t(' website, live site screenshot', ' · لقطة من الموقع المباشر')} />
         </div>
         {first && (
           <Phone

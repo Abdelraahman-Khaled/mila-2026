@@ -10,7 +10,7 @@ import { tr } from '@/lib/i18n';
 export default function Footer() {
   const lang = useLang();
   const t = tr(lang);
-  const { CONTACT, PROJECTS } = useContent();
+  const { CONTACT } = useContent();
   const links = [['/', 'Home', 'الرئيسية'], ...NAV, ['/contact', 'Contact', 'تواصل']];
   return (
     <footer className="ft">
@@ -35,15 +35,14 @@ export default function Footer() {
               {t('Talk', 'كلّمنا')}
             </p>
             <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>
-            <a href={'tel:' + CONTACT.tel} dir="ltr">
-              {CONTACT.phone}
+            <a href={'tel:' + CONTACT.tel}>
+              <bdi dir="ltr">{CONTACT.phone}</bdi>
             </a>
             <span style={{ color: 'var(--mute-d)' }}>{CONTACT.base}</span>
           </div>
         </div>
         <div className="legal mono">
           <span>{t('© Mila Knight', '© ميلا نايت')}</span>
-          <span>{t(`Prototype · ${PROJECTS.length} real healthcare cases`, `نسخة تجريبية · ${PROJECTS.length} حالات حقيقية في القطاع الصحي`)}</span>
         </div>
       </div>
     </footer>

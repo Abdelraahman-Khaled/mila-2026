@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from '@/components/Link';
 import Stage from '@/components/mockups/Stage';
 import Icon from '@/components/Icon';
 import { CdnPicture } from '@/components/CdnMedia';
+import Img from '@/components/Img';
+import { BANNER, LAPTOP } from '@/lib/assets';
 import { useContent, useHref, useLang } from '@/components/lang';
 import { categoryName, plural, splitLocale, tr } from '@/lib/i18n';
 
@@ -117,9 +119,33 @@ export default function WorkIndex({ extra = [] }) {
                   className="gcard"
                   style={{ animationDelay: (games.length + i) * 0.06 + 's' }}
                 >
-                  <div className="gimg gcover">
-                    <CdnPicture media={p.cover} alt="" sizes="(max-width: 860px) 100vw, 50vw" />
-                  </div>
+                  {/* Card image: campaign banner, else laptop mockup, else the cover. */}
+                  {BANNER[p.slug] || !LAPTOP[p.slug] ? (
+                    // The board behind the image is a blurred copy of it, so it takes the image's colours.
+                    <div className="gimg gcover">
+                      {[true, false].map((bg) => {
+                        const sizes = bg ? '20vw' : '(max-width: 860px) 100vw, 50vw';
+                        const pic = BANNER[p.slug] ? (
+                          <picture>
+                            <Img name={BANNER[p.slug]} alt="" loading="lazy" sizes={sizes} />
+                          </picture>
+                        ) : (
+                          <CdnPicture media={p.cover} alt="" sizes={sizes} />
+                        );
+                        return bg ? (
+                          <div key="bg" className="gc-bg" aria-hidden="true">
+                            {pic}
+                          </div>
+                        ) : (
+                          <Fragment key="fg">{pic}</Fragment>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="gimg">
+                      <Stage p={{ slug: p.slug, short: (lang === 'ar' && p.nameAr) || p.name }} small />
+                    </div>
+                  )}
                   <div className="gt">
                     <div>
                       <p className="mono mute" style={{ marginBottom: 8 }}>
