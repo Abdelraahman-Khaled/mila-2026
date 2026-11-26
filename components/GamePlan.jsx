@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from './Link';
-import { isEmail } from '@/lib/gameplan';
+import { isEmail, isPhone } from '@/lib/gameplan';
 import Icon from '@/components/Icon';
 import { useContent, useLang } from './lang';
 import { tr } from '@/lib/i18n';
@@ -32,7 +32,7 @@ function Question({ n, step, title, opts, val, set, next, setStep, t }) {
   );
 }
 
-/** Free tool: three questions -> a written game plan, sent by email draft. */
+/** Free tool: three questions -> a written game plan. The lead is emailed to the company in the background (/api/lead). */
 export default function GamePlan() {
   const lang = useLang();
   const t = tr(lang);
@@ -43,8 +43,11 @@ export default function GamePlan() {
   const [stage, setStage] = useState(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [tried, setTried] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [trap, setTrap] = useState(''); // honeypot, see the hidden field in the form
+  const sentFor = useRef(''); // last details sent, so "Back" + resubmit doesn't email the same lead twice
 
   const plan = useMemo(() => {
     if (!need || !stage) return null;
@@ -55,6 +58,11 @@ export default function GamePlan() {
   const text = plan
     ? [
         t(`Your Mila Knight game plan${nm ? ', ' + nm : ''}`, `خطة لعبك من ميلا نايت${nm ? '، ' + nm : ''}`),
+        '',
+        // Contact details first, so the copy that reaches Mila Knight is a usable lead.
+        ...(nm ? [`${t('Name', 'الاسم')}: ${nm}`] : []),
+        `${t('Phone', 'الجوال')}: ${phone.trim()}`,
+        `${t('Email', 'الإيميل')}: ${email.trim()}`,
         '',
         t('THE BOARD', 'الرقعة'),
         `${plan.g.read} ${plan.stageLine}`,
@@ -81,9 +89,40 @@ export default function GamePlan() {
       ].join('\n')
     : '';
 
-  const mailto = `mailto:${encodeURIComponent(email.trim())}?cc=${CONTACT.email}&subject=${encodeURIComponent(
+  const mailto = `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(
     t('Your Mila Knight game plan', 'خطة لعبك من ميلا نايت'),
   )}&body=${encodeURIComponent(text)}`;
+
+  // Sends the lead to the company inbox in the background. The visitor sees the plan
+  // right away; a slow or failed request never blocks or bothers them.
+  const sendLead = () => {
+    const key = [business, need, stage, nm, phone.trim(), email.trim()].join('|');
+    if (sentFor.current === key) return;
+    sentFor.current = key;
+    const label = (list, id) => list.find((o) => o.id === id)?.l || id || '';
+    try {
+      fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          source: 'gameplan',
+          name: nm,
+          phone: phone.trim(),
+          email: email.trim(),
+          business: label(GP_BUSINESS, business),
+          need: label(GP_NEEDS, need),
+          stage: label(GP_STAGES, stage),
+          page: window.location.href,
+          lang,
+          plan: text,
+          website: trap,
+        }),
+      }).catch(() => {});
+    } catch {
+      // ignore: the plan is still shown
+    }
+  };
 
   const copy = async () => {
     try {
@@ -123,15 +162,44 @@ export default function GamePlan() {
             onSubmit={(e) => {
               e.preventDefault();
               setTried(true);
-              if (isEmail(email)) setStep(4);
+              if (isEmail(email) && isPhone(phone)) {
+                sendLead();
+                setStep(4);
+              }
             }}
           >
             <p className="mono red">{t('Last step', 'آخر خطوة')}</p>
             <p className="d3">{t('Where should we send your plan?', 'وين نرسل لك الخطة؟')}</p>
+            {/* Honeypot: hidden from people, bots fill it and their lead is dropped. */}
+            <input
+              type="text"
+              name="website"
+              value={trap}
+              onChange={(e) => setTrap(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', opacity: 0, pointerEvents: 'none' }}
+            />
             <div className="gp-fields">
               <label>
                 <span className="mono">{t('Your name (optional)', 'اسمك (اختياري)')}</span>
                 <input tabIndex={step === 3 ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+              </label>
+              <label>
+                <span className="mono">{t('Phone', 'رقم الجوال')}</span>
+                <input
+                  tabIndex={step === 3 ? 0 : -1}
+                  type="tel"
+                  dir="ltr"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="+966 5x xxx xxxx"
+                  aria-invalid={tried && !isPhone(phone)}
+                />
               </label>
               <label>
                 <span className="mono">{t('Email', 'الإيميل')}</span>
@@ -147,6 +215,7 @@ export default function GamePlan() {
                 />
               </label>
             </div>
+            {tried && !isPhone(phone) && <p className="gp-err">{t('Please enter a valid phone number.', 'اكتب رقم جوال صحيح لو سمحت.')}</p>}
             {tried && !isEmail(email) && <p className="gp-err">{t('Please enter a valid email address.', 'اكتب إيميل صحيح لو سمحت.')}</p>}
             <button className="btn" type="submit" tabIndex={step === 3 ? 0 : -1} style={{ marginTop: 26 }}>
               {t('Build my game plan ', 'جهّز خطة لعبي ')}
@@ -238,8 +307,8 @@ export default function GamePlan() {
           </div>
           <p className="mono mute gp-note">
             {t(
-              `Prototype: this opens your email app with the plan ready to send, copied to ${CONTACT.email}. On the live site it arrives automatically.`,
-              `نسخة تجريبية: يفتح تطبيق الإيميل والخطة جاهزة للإرسال، مع نسخة إلى ${CONTACT.email}. في الموقع النهائي توصلك تلقائيًا.`,
+              "Our team has your plan and will reach out on your phone soon. Want a copy? Send it to your email or copy it.",
+              'وصلت خطتك لفريقنا وبنتواصل معك على جوالك قريب. تبغى نسخة لك؟ أرسلها لإيميلك أو انسخها.',
             )}
           </p>
         </div>

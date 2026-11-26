@@ -23,6 +23,18 @@ function jsonLd(t) {
       mainEntityOfPage: `${SITE}${localize(`/playbook/${t.slug}`, t.lang || 'en')}`,
     },
   ];
+  // Home › The Playbook › this article, in the article's language.
+  const lang = t.lang || 'en';
+  const ar = lang === 'ar';
+  data.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      [ar ? 'الرئيسية' : 'Home', localize('/', lang)],
+      [ar ? 'دليل اللعب' : 'The Playbook', localize('/playbook', lang)],
+      [t.title, localize(`/playbook/${t.slug}`, lang)],
+    ].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
+  });
   if (t.faqs?.length) {
     data.push({
       '@context': 'https://schema.org',
@@ -51,7 +63,7 @@ export default function ArticlePage({ article: t, more = [], lang = 'en' }) {
               src={t.cover.url}
               srcSet={`${t.cover.smUrl} 800w, ${t.cover.url} 1600w`}
               sizes="100vw"
-              alt=""
+              alt={t.cover.alt || t.title}
               fetchPriority="high"
             />
           )}
@@ -105,7 +117,7 @@ export default function ArticlePage({ article: t, more = [], lang = 'en' }) {
                         sizes="(max-width: 860px) 100vw, 50vw"
                         width={p.width}
                         height={p.height}
-                        alt={p.alt || ''}
+                        alt={p.alt || t.title}
                         loading="lazy"
                         decoding="async"
                       />

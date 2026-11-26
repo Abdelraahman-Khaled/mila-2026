@@ -23,7 +23,8 @@ import { categoryName, plural, tr } from '@/lib/i18n';
 
 const logo = ([key, name]) => (
   <span className="lg">
-    <Img name={key} alt={name} loading="lazy" />
+    {/* eager: lazy images inside the moving marquee never got loaded and left empty boxes */}
+    <Img name={key} alt={name} loading="eager" decoding="async" />
   </span>
 );
 
@@ -265,9 +266,9 @@ export default function HomePage({ articles = [], extra = [] }) {
                     {[true, false].map((bg) => (
                       <div key={String(bg)} className={bg ? 'btile-bg' : 'btile-fg'} aria-hidden={bg || undefined}>
                         {b.asset ? (
-                          <Img name={b.asset} alt="" loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
+                          <Img name={b.asset} alt={t('Our work in ', 'أعمالنا في ') + b.name} loading="lazy" sizes="(max-width: 860px) 100vw, 33vw" />
                         ) : (
-                          <CdnPicture media={b.media} alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+                          <CdnPicture media={b.media} alt={t('Our work in ', 'أعمالنا في ') + b.name} sizes="(max-width: 860px) 100vw, 33vw" />
                         )}
                       </div>
                     ))}

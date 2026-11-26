@@ -61,7 +61,7 @@ export default function Intro() {
   if (done) return null;
   return (
     <div className="intro" ref={ref} aria-hidden="true">
-      <Img name="logo-light" alt="" priority />
+      <Img name="logo-light" alt={lang === 'ar' ? 'ميلا نايت' : 'Mila Knight'} priority />
       <span className="intro-n" ref={counter}>
         000
       </span>

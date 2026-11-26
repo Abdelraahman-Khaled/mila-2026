@@ -66,7 +66,7 @@ export default function WorkProject({ project: p, next }) {
         p.cover && (
           <section className="case-stage">
             <div className="wrap">
-              <CdnPicture media={p.cover} className="wp-cover" loading="eager" sizes="(max-width: 1280px) 100vw, 1280px" />
+              <CdnPicture media={p.cover} alt={name} className="wp-cover" loading="eager" sizes="(max-width: 1280px) 100vw, 1280px" />
             </div>
           </section>
         )

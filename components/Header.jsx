@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import Link from './Link';
 import Img from './Img';
+import WhatsApp from './WhatsApp';
 import { useContent, useLang } from './lang';
 import { tr } from '@/lib/i18n';
 import { NAV } from '@/lib/routes';
@@ -81,6 +82,7 @@ export default function Header({ path, menu, setMenu }) {
         <button className="menu-btn" aria-expanded={menu} aria-controls="mnav" onClick={() => setMenu(!menu)}>
           {menu ? t('Close', 'إغلاق') : t('Menu', 'القائمة')} <i aria-hidden="true" />
         </button>
+        <WhatsApp variant="head" path={path} />
       </header>
       <nav id="mnav" className={'mnav' + (menu ? ' open' : '')} aria-label={t('Mobile', 'قائمة الجوال')} aria-hidden={!menu} inert={!menu}>
         <Link to="/" current>

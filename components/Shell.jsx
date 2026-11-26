@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { usePathname, useRouter } from 'next/navigation';
 import { NavContext } from './nav';
 import Header from './Header';
+import WhatsApp from './WhatsApp';
 import LightboxProvider from './Lightbox';
 import MotionLayer from './motion/MotionLayer';
 import Intro from './motion/Intro';
@@ -135,6 +136,7 @@ export default function Shell({ children, footer }) {
           <Suspense>{children}</Suspense>
         </main>
         <Suspense>{footer}</Suspense>
+        <WhatsApp path={pathname} hidden={menu} />
         <div className="wipe" ref={wipe} aria-hidden="true">
           <span ref={wipeLabel} />
         </div>

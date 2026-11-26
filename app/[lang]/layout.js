@@ -45,7 +45,7 @@ const cairo = Cairo({
   preload: false,
 });
 
-// Only /en and /ar exist (proxy.js sends unprefixed URLs to /en).
+// Only /en and /ar exist (proxy.js sends unprefixed URLs to one of them, Arabic by default).
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 

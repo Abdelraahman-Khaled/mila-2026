@@ -13,7 +13,7 @@ function Cover({ a, big }) {
         src={a.cover.smUrl}
         srcSet={`${a.cover.smUrl} 800w, ${a.cover.url} 1600w`}
         sizes={big ? '(max-width: 860px) 100vw, 60vw' : '(max-width: 860px) 100vw, 33vw'}
-        alt={a.cover.alt || ''}
+        alt={a.cover.alt || a.title}
         loading="lazy"
         decoding="async"
       />
@@ -23,7 +23,7 @@ function Cover({ a, big }) {
   return (
     <Img
       name={a.cover}
-      alt=""
+      alt={a.title}
       loading="lazy"
       sizes={big ? '(max-width: 860px) 100vw, 60vw' : '(max-width: 860px) 100vw, 33vw'}
     />

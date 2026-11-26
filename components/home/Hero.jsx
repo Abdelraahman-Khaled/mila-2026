@@ -21,11 +21,11 @@ export default function Hero() {
   return (
     <section className="hk env-ink" ref={ref} aria-labelledby="h-hero">
       <div className="hk-streak" aria-hidden="true">
-        <Img name="red-abstract" alt="" priority sizes="100vw" />
+        <Img name="red-abstract" alt={t('Red abstract light streak', 'خط ضوء أحمر تجريدي')} priority sizes="100vw" />
       </div>
       <div className="hk-glow" aria-hidden="true" />
       <div className="hk-knight" aria-hidden="true">
-        <Img name="knight-photo" alt="" priority sizes="(max-width: 860px) 100vw, min(62vw, 980px)" />
+        <Img name="knight-photo" alt={t('The Mila Knight chess knight', 'حصان الشطرنج الخاص بميلا نايت')} priority sizes="(max-width: 860px) 100vw, min(62vw, 980px)" />
       </div>
       <svg className="hk-l" viewBox="0 0 300 200" aria-hidden="true">
         <path d="M8 8 V150 H290" />

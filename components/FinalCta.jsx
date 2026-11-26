@@ -1,14 +1,20 @@
 'use client';
 
-import Link from './Link';
+import { usePathname } from 'next/navigation';
 import Tagline from './Tagline';
 import Marquee from './motion/Marquee';
 import Icon from '@/components/Icon';
-import { useContent, useT } from './lang';
+import { useContent, useLang, useT } from './lang';
+import { splitLocale } from '@/lib/i18n';
+import { waHref, waMessage } from '@/lib/whatsapp';
 
 export default function FinalCta() {
   const t = useT();
+  const lang = useLang();
   const { CONTACT } = useContent();
+  const { path } = splitLocale(usePathname() || '/');
+  const waNow = waHref(CONTACT.tel, waMessage(path, lang));
+  const waCall = waHref(CONTACT.tel, t("Hi Mila Knight, I'd like to book a 15-minute call.", 'مرحبًا ميلا نايت، حاب أحجز مكالمة 15 دقيقة.'));
   const move = t("Let's make your move", 'خلّنا نلعب نقلتك');
   return (
     <section className="env-red fin-wrap" aria-labelledby="h-fin">
@@ -32,10 +38,16 @@ export default function FinalCta() {
           </div>
         </div>
         <div className="fin-foot">
-          <Link to="/contact" className="btn">
-            {t('Write a brief in 30 seconds ', 'اكتب طلبك في 30 ثانية ')}
-            <span className="arr"><Icon name="ne" /></span>
-          </Link>
+          <div className="fin-ctas">
+            <a className="btn" href={waNow} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" />
+              {t('WhatsApp us now', 'واتساب الآن')}
+            </a>
+            <a className="tlink" href={waCall} target="_blank" rel="noopener noreferrer">
+              {t('Book a 15-minute call ', 'احجز مكالمة 15 دقيقة ')}
+              <span className="arr"><Icon name="ne" /></span>
+            </a>
+          </div>
           <Tagline />
         </div>
       </div>

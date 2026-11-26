@@ -4,8 +4,13 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { useContent, useLang } from '@/components/lang';
 import { tr } from '@/lib/i18n';
+import { isPhone } from '@/lib/gameplan';
+import { waHref } from '@/lib/whatsapp';
 
-/** "Bring us the problem" — builds an email brief from two quick choices. */
+/**
+ * "Bring us the problem" — two quick choices + name/phone/business, sent straight to the
+ * company inbox through /api/lead, or carried over to WhatsApp with the same text.
+ */
 export default function ContactPage() {
   const lang = useLang();
   const t = tr(lang);
@@ -13,28 +18,61 @@ export default function ContactPage() {
   const [problem, setProblem] = useState(null);
   // Index into CONTACT_WHO, so switching language keeps the choice.
   const [whoIdx, setWho] = useState(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
+  const [trap, setTrap] = useState(''); // honeypot
+  const [tried, setTried] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+
   const who = whoIdx == null ? null : CONTACT_WHO[whoIdx];
   const p = PROBLEMS.find((x) => x.id === problem);
-  const subject = t(`New brief${p ? ': ' + p.q : ''}`, `طلب جديد${p ? ': ' + p.q : ''}`);
-  const problemText = p ? p.q : problem === 'other' ? t('[describe it]', '[اكتبها هنا]') : t('[pick one]', '[اختر وحدة]');
-  const body = t(
-    `Hi Mila Knight,
+  const problemText = p ? p.q : problem === 'other' ? t('Something else', 'شيء ثاني') : '';
+  const nm = name.trim();
+  const co = company.trim();
+  const body = [
+    t('Hi Mila Knight,', 'مرحبًا ميلا نايت،'),
+    '',
+    nm ? `${t('Name', 'الاسم')}: ${nm}` : null,
+    co ? `${t('Business', 'البزنس')}: ${co}` : null,
+    `${t('We are', 'نحن')}: ${who || t('[type of business]', '[نوع البزنس]')}`,
+    `${t('The problem', 'المشكلة')}: ${problemText || t('[pick one]', '[اختر وحدة]')}`,
+    phone.trim() ? `${t('Phone', 'الجوال')}: ${phone.trim()}` : null,
+    '',
+    t("Let's talk.", 'خلّنا نتكلم.'),
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+  const ready = isPhone(phone);
+  const wa = waHref(CONTACT.tel, body);
 
-We are a ${who ? who.toLowerCase() : '[type of business]'}.
-The problem: ${problemText}
-
-Let's talk.
-`,
-    `مرحبًا ميلا نايت،
-
-نحن: ${who || '[نوع البزنس]'}.
-المشكلة: ${problemText}
-
-خلّنا نتكلم.
-`,
-  );
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const ready = Boolean(problem && who);
+  const send = async (e) => {
+    e.preventDefault();
+    setTried(true);
+    if (!ready || status === 'sending') return;
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'contact',
+          name: nm,
+          phone: phone.trim(),
+          company: co,
+          business: who || '',
+          need: problemText,
+          page: window.location.href,
+          lang,
+          plan: body,
+          website: trap,
+        }),
+      });
+      setStatus(res.ok ? 'sent' : 'error');
+    } catch {
+      setStatus('error');
+    }
+  };
 
   return (
     <>
@@ -46,7 +84,7 @@ Let's talk.
             <br />
             <em>{t("We'll find the move.", 'وإحنا نلقى النقلة.')}</em>
           </h1>
-          <p className="lede">{t("Two quick choices and we'll draft the email for you.", 'اختيارين سريعين ونكتب لك الإيميل جاهز.')}</p>
+          <p className="lede">{t('Two quick choices and your number. It reaches us right away.', 'اختيارين سريعين ورقم جوالك، والطلب يوصلنا على طول.')}</p>
         </div>
 
         <div className="wrap ct-composer">
@@ -86,17 +124,81 @@ Let's talk.
           <aside className="ct-brief" aria-label={t('Your brief', 'طلبك')}>
             <div className="ct-brief-top">
               <p className="mono">{t('Your brief', 'طلبك')}</p>
-              <span className={'ct-status' + (ready ? ' on' : '')}>{ready ? t('Ready', 'جاهز') : t('Draft', 'مسودة')}</span>
+              <span className={'ct-status' + (ready || status === 'sent' ? ' on' : '')}>
+                {status === 'sent' ? t('Sent', 'وصلنا') : ready ? t('Ready', 'جاهز') : t('Draft', 'مسودة')}
+              </span>
             </div>
-            <pre aria-live="polite">{`${t('Subject', 'الموضوع')}: ${subject}\n\n${body}`}</pre>
-            <a className="btn ct-send" href={mailto}>
-              {t('Open in your email app ', 'افتحه في تطبيق الإيميل ')}
-              <span className="arr"><Icon name="ne" /></span>
-            </a>
-            <p className="ct-note">
-              {t('Nothing is sent from this page. It opens a draft to ', 'ما يُرسل شيء من هذي الصفحة. بس يفتح مسودة إلى ')}
-              {CONTACT.email}.
-            </p>
+
+            {status === 'sent' ? (
+              <div className="ct-done" aria-live="polite">
+                <p className="d3">{t('Got it. Your brief is with us.', 'وصلنا طلبك.')}</p>
+                <p className="mute">
+                  {t("We'll call you within two working hours on ", 'بنتواصل معك خلال ساعتين عمل على ')}
+                  <bdi dir="ltr">{phone.trim()}</bdi>.
+                </p>
+                <a className="tlink" href={wa} target="_blank" rel="noopener noreferrer">
+                  {t("Can't wait? Message us on WhatsApp ", 'مستعجل؟ كلّمنا واتساب ')}
+                  <span className="arr"><Icon name="ne" /></span>
+                </a>
+              </div>
+            ) : (
+              <form onSubmit={send} noValidate>
+                {/* Honeypot: hidden from people, bots fill it and their lead is dropped. */}
+                <input
+                  type="text"
+                  name="website"
+                  value={trap}
+                  onChange={(e) => setTrap(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', opacity: 0, pointerEvents: 'none' }}
+                />
+                <div className="ct-fields">
+                  <label>
+                    <span className="mono">{t('Your name', 'اسمك')}</span>
+                    <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                  </label>
+                  <label>
+                    <span className="mono">{t('Phone (required)', 'رقم الجوال (إجباري)')}</span>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      autoComplete="tel"
+                      inputMode="tel"
+                      placeholder="+966 5x xxx xxxx"
+                      aria-invalid={tried && !ready}
+                    />
+                  </label>
+                  <label>
+                    <span className="mono">{t('Business name', 'اسم البزنس')}</span>
+                    <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />
+                  </label>
+                </div>
+                {tried && !ready && <p className="gp-err">{t('Please enter a valid phone number.', 'اكتب رقم جوال صحيح لو سمحت.')}</p>}
+
+                <pre aria-live="polite">{body}</pre>
+
+                <button className="btn ct-send" type="submit" disabled={status === 'sending'}>
+                  {status === 'sending' ? t('Sending…', 'جاري الإرسال…') : t('Send the brief ', 'أرسل الطلب ')}
+                  <span className="arr"><Icon name="ne" /></span>
+                </button>
+                <a className="ct-wa" href={wa} target="_blank" rel="noopener noreferrer">
+                  <Icon name="whatsapp" />
+                  {t('Continue on WhatsApp', 'كمّل على واتساب')}
+                </a>
+                {status === 'error' ? (
+                  <p className="gp-err">
+                    {t("It didn't go through. Please send it on WhatsApp instead.", 'ما قدرنا نرسل الطلب. كمّل على واتساب لو سمحت.')}
+                  </p>
+                ) : (
+                  <p className="ct-note">{t('It reaches our team instantly. No email app needed.', 'يوصل لفريقنا فورًا، بدون تطبيق إيميل.')}</p>
+                )}
+              </form>
+            )}
           </aside>
         </div>
       </section>

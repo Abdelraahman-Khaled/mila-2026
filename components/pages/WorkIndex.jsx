@@ -127,10 +127,10 @@ export default function WorkIndex({ extra = [] }) {
                         const sizes = bg ? '20vw' : '(max-width: 860px) 100vw, 50vw';
                         const pic = BANNER[p.slug] ? (
                           <picture>
-                            <Img name={BANNER[p.slug]} alt="" loading="lazy" sizes={sizes} />
+                            <Img name={BANNER[p.slug]} alt={(lang === 'ar' && p.nameAr) || p.name} loading="lazy" sizes={sizes} />
                           </picture>
                         ) : (
-                          <CdnPicture media={p.cover} alt="" sizes={sizes} />
+                          <CdnPicture media={p.cover} alt={(lang === 'ar' && p.nameAr) || p.name} sizes={sizes} />
                         );
                         return bg ? (
                           <div key="bg" className="gc-bg" aria-hidden="true">
