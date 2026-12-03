@@ -2639,8 +2639,10 @@ dialog.lb::backdrop {
 }
 .pgame-intro,
 .pgame-out {
-  min-height: 300px;
   animation: pagein 0.45s var(--ease) both;
+}
+.pgame-out {
+  min-height: 300px;
 }
 .movesvc {
   display: flex;
@@ -6484,7 +6486,8 @@ img.wp-cover {
   line-height: 1.65;
   font-weight: 300;
   margin: 0 0 22px;
-  padding-left: 1.2em;
+  /* inline-start so the numbers/bullets get room on the right in Arabic too */
+  padding-inline-start: 1.4em;
 }
 .art-body ul { list-style: disc; }
 .art-body ol { list-style: decimal; }
@@ -6813,6 +6816,16 @@ html[lang="ar"] .d2 {
 html[lang="ar"] .d3 {
   font-size: clamp(1.5rem, 2.3vw, 2.3rem);
 }
+/* Approach hero: the short two-word Arabic title is left a third of the width at
+   the shared d1 size, so it gets the full width the English one fills. */
+html[lang="ar"] .ap-head .d1 {
+  font-size: clamp(3rem, 10.5vw, 11.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+html[lang="ar"] .ap-head .lede {
+  max-width: 34em;
+}
 html[lang="ar"] :is(.pgame-out .d3, .pgame-intro .d3, .composer .q .d3) {
   font-size: clamp(1.6rem, 2.5vw, 2.5rem);
 }
@@ -7023,6 +7036,85 @@ html[lang="ar"] .wa-head {
 .wa-float[aria-hidden="true"] {
   opacity: 0;
   pointer-events: none;
+}
+/* Opposite WhatsApp, with the existing knight silhouette as a scroll gauge. */
+.back-top {
+  --back-top-progress: 0;
+  position: fixed;
+  inset-inline-start: max(22px, env(safe-area-inset-left), env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--line-d);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 14px 30px -10px #000000a6;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  touch-action: manipulation;
+  transition: opacity 0.2s, transform 0.2s var(--ease), border-color 0.2s, visibility 0.2s;
+}
+.back-top[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.back-top__knight {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: var(--mute-d);
+  -webkit-mask: url('/mila-knight-images/07_215x215.png') center / contain no-repeat;
+  mask: url('/mila-knight-images/07_215x215.png') center / contain no-repeat;
+}
+.back-top__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform: scaleY(var(--back-top-progress));
+  transform-origin: center bottom;
+}
+@media (hover: hover) {
+  .back-top[data-visible="true"]:hover {
+    border-color: var(--red);
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 860px) {
+  .back-top {
+    width: 52px;
+    height: 52px;
+    inset-inline-start: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .back-top__knight {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-top {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .back-top {
+    forced-color-adjust: none;
+    background: Canvas;
+    border-color: ButtonText;
+  }
+  .back-top__knight { background: GrayText; }
+  .back-top__fill { background: Highlight; }
+}
+@media print {
+  .back-top { display: none; }
 }
 @keyframes wa-pulse {
   0% { box-shadow: 0 14px 30px -10px #000000a6, 0 0 0 0 #25d36680; }

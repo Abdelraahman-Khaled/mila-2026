@@ -36,7 +36,7 @@ export default function ApproachPage() {
   return (
     <>
       <section className="env-red">
-        <div className="wrap phead">
+        <div className="wrap phead ap-head">
           <p className="mono" style={{ color: 'var(--ink-3)' }}>
             {t('About · Our approach', 'من نحن · منهجنا')}
           </p>
