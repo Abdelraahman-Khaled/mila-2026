@@ -13,6 +13,57 @@ npm run build    # production build (all 31 pages are prerendered)
 npm start        # serve the production build
 ```
 
+## Pre-release checks
+
+```bash
+npm run build
+npx playwright install chromium firefox webkit # first run only
+npm run test:e2e
+```
+
+The suite starts a production server on port 3100 and checks Arabic/English at
+320, 375, 390, 768, 860, 1024 and 1440px in Chromium, Firefox and WebKit. It also
+checks navigation, filters, the services game, contact/game-plan validation and
+delivery states, images, video controls, live articles, accessibility, redirects
+and API validation. Lead submissions are intercepted in the browser tests;
+the suite does not send email or change production data.
+
+Use `npm run test:responsive` for the viewport checks only. The HTML results are
+written to `playwright-report/index.html`; failed tests include screenshots and
+traces in `test-results/`. These outputs are ignored by Git. A successful suite
+does not confirm SMTP delivery: verify the sending mailbox credentials separately
+and configure the SMTP variables listed in `.env.example` on the deployment host.
+
+## Application security
+
+Run `npm run test:security` for sanitizer, URL, request-size, origin and limiter
+tests. `npm run test:e2e` also verifies response headers and that browsers block
+an injected script and event handler on an actual article page.
+
+Article HTML and FAQ answers are sanitized on every API read. Embedded video is
+limited to HTTPS YouTube, Vimeo and TikTok hosts and runs in a sandbox. Pages
+have CSP, anti-framing, MIME-sniffing, referrer, permissions and HSTS headers.
+The already-dynamic article routes use a fresh CSP nonce per response; their
+policy blocks arbitrary inline scripts. Article links perform document navigation
+so the stricter policy takes effect. Other routes retain static generation and
+need inline Next.js hydration scripts, so their compatibility CSP allows
+inline script elements while blocking inline event handlers. It is a partial
+defense, not a replacement for sanitization. Removing that exception everywhere
+would require dynamic rendering with nonces or a separately managed hash policy.
+
+The lead API accepts JSON only, rejects cross-site browser requests, limits the
+actual streamed body to 32 KiB, validates field types, and limits attempts to
+3 per normalized phone and 60 total per 10 minutes per server process. Counters
+are memory-local and reset on restart; configure shared rate limiting/bot and
+DDoS protection in the hosting WAF before production. Do not expose the origin
+server through a route that bypasses that WAF. Logs omit lead contact details.
+SMTP requires encrypted transport and cannot load files or URLs as mail content.
+
+Keep `.env*` credentials server-only, use a least-privilege database role for
+the site, keep deployment/account MFA enabled, and rotate any exposed keys.
+These code controls do not audit the external blog backend, hosting account,
+database permissions, or production WAF configuration.
+
 ## Routes
 
 | URL | Page |

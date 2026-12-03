@@ -15,6 +15,15 @@ export default function Link({ to, children, className, style, label, current, h
   const { go, path, lang } = useNav();
   const href = localize(to, hrefLang || lang);
   const isCurrent = current && (current === true ? path === to : path.startsWith(current));
+  // CSP is document-scoped. Enter an article through a document request so its
+  // fresh nonce policy applies even when coming from a statically cached page.
+  if (/^\/(en|ar)\/playbook\//.test(href)) {
+    return (
+      <a {...rest} href={href} hrefLang={hrefLang} className={className} style={style} aria-label={label} aria-current={isCurrent ? 'page' : undefined}>
+        {children}
+      </a>
+    );
+  }
   return (
     <NextLink
       {...rest}

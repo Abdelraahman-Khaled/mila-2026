@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Link from './Link';
 import Img from './Img';
 import WhatsApp from './WhatsApp';
@@ -23,6 +23,33 @@ export default function Header({ path, menu, setMenu }) {
   const nav = useRef(null);
   const marker = useRef(null);
   const lastX = useRef(null);
+
+  useEffect(() => {
+    if (!menu) return;
+    const toggle = document.querySelector('.menu-btn');
+    const links = [...document.querySelectorAll('#mnav a[href]')];
+    links[0]?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenu(false);
+        toggle?.focus();
+      }
+      if (e.key === 'Tab') {
+        const items = [toggle, ...links].filter(Boolean);
+        const index = items.indexOf(document.activeElement);
+        e.preventDefault();
+        items[(index + (e.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+      }
+    };
+    const onResize = () => { if (window.innerWidth > 860) setMenu(false); };
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menu, setMenu]);
 
   // The red marker hops (an L-shaped knight move) to the active nav item.
   useLayoutEffect(() => {
@@ -84,7 +111,7 @@ export default function Header({ path, menu, setMenu }) {
         </button>
         <WhatsApp variant="head" path={path} />
       </header>
-      <nav id="mnav" className={'mnav' + (menu ? ' open' : '')} aria-label={t('Mobile', 'قائمة الجوال')} aria-hidden={!menu} inert={!menu}>
+      <nav id="mnav" className={'mnav' + (menu ? ' open' : '')} aria-label={t('Mobile', 'قائمة الجوال')} aria-hidden={!menu} inert={!menu} data-lenis-prevent>
         <Link to="/" current>
           {t('Home', 'الرئيسية')}
         </Link>

@@ -6,6 +6,7 @@ import { isEmail, isPhone } from '@/lib/gameplan';
 import Icon from '@/components/Icon';
 import { useContent, useLang } from './lang';
 import { tr } from '@/lib/i18n';
+import { waHref } from '@/lib/whatsapp';
 
 function Question({ n, step, title, opts, val, set, next, setStep, t }) {
   return (
@@ -47,6 +48,7 @@ export default function GamePlan() {
   const [tried, setTried] = useState(false);
   const [copied, setCopied] = useState(false);
   const [trap, setTrap] = useState(''); // honeypot, see the hidden field in the form
+  const [leadStatus, setLeadStatus] = useState('idle');
   const sentFor = useRef(''); // last details sent, so "Back" + resubmit doesn't email the same lead twice
 
   const plan = useMemo(() => {
@@ -93,15 +95,15 @@ export default function GamePlan() {
     t('Your Mila Knight game plan', 'خطة لعبك من ميلا نايت'),
   )}&body=${encodeURIComponent(text)}`;
 
-  // Sends the lead to the company inbox in the background. The visitor sees the plan
-  // right away; a slow or failed request never blocks or bothers them.
-  const sendLead = () => {
+  // Build the plan immediately, but only confirm delivery after the API succeeds.
+  const sendLead = async () => {
     const key = [business, need, stage, nm, phone.trim(), email.trim()].join('|');
     if (sentFor.current === key) return;
     sentFor.current = key;
+    setLeadStatus('sending');
     const label = (list, id) => list.find((o) => o.id === id)?.l || id || '';
     try {
-      fetch('/api/lead', {
+      const res = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
@@ -118,9 +120,12 @@ export default function GamePlan() {
           plan: text,
           website: trap,
         }),
-      }).catch(() => {});
+      });
+      if (!res.ok) throw new Error('Lead delivery failed');
+      setLeadStatus('sent');
     } catch {
-      // ignore: the plan is still shown
+      sentFor.current = '';
+      setLeadStatus('error');
     }
   };
 
@@ -159,12 +164,15 @@ export default function GamePlan() {
           <form
             className={'gp-q' + (step === 3 ? ' on' : '')}
             aria-hidden={step !== 3}
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               setTried(true);
               if (isEmail(email) && isPhone(phone)) {
                 sendLead();
                 setStep(4);
+              } else {
+                e.currentTarget.querySelector(!isPhone(phone) ? 'input[type="tel"]' : 'input[type="email"]')?.focus();
               }
             }}
           >
@@ -184,13 +192,14 @@ export default function GamePlan() {
             <div className="gp-fields">
               <label>
                 <span className="mono">{t('Your name (optional)', 'اسمك (اختياري)')}</span>
-                <input tabIndex={step === 3 ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                <input name="name" tabIndex={step === 3 ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
               </label>
               <label>
                 <span className="mono">{t('Phone', 'رقم الجوال')}</span>
                 <input
                   tabIndex={step === 3 ? 0 : -1}
                   type="tel"
+                  name="phone"
                   dir="ltr"
                   required
                   value={phone}
@@ -199,6 +208,7 @@ export default function GamePlan() {
                   inputMode="tel"
                   placeholder="+966 5x xxx xxxx"
                   aria-invalid={tried && !isPhone(phone)}
+                  aria-describedby={tried && !isPhone(phone) ? 'gameplan-phone-error' : undefined}
                 />
               </label>
               <label>
@@ -206,17 +216,20 @@ export default function GamePlan() {
                 <input
                   tabIndex={step === 3 ? 0 : -1}
                   type="email"
+                  name="email"
+                  spellCheck={false}
                   dir="ltr"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                   aria-invalid={tried && !isEmail(email)}
+                  aria-describedby={tried && !isEmail(email) ? 'gameplan-email-error' : undefined}
                 />
               </label>
             </div>
-            {tried && !isPhone(phone) && <p className="gp-err">{t('Please enter a valid phone number.', 'اكتب رقم جوال صحيح لو سمحت.')}</p>}
-            {tried && !isEmail(email) && <p className="gp-err">{t('Please enter a valid email address.', 'اكتب إيميل صحيح لو سمحت.')}</p>}
+            {tried && !isPhone(phone) && <p id="gameplan-phone-error" className="gp-err" role="alert">{t('Please enter a valid phone number.', 'اكتب رقم جوال صحيح لو سمحت.')}</p>}
+            {tried && !isEmail(email) && <p id="gameplan-email-error" className="gp-err" role="alert">{t('Please enter a valid email address.', 'اكتب إيميل صحيح لو سمحت.')}</p>}
             <button className="btn" type="submit" tabIndex={step === 3 ? 0 : -1} style={{ marginTop: 26 }}>
               {t('Build my game plan ', 'جهّز خطة لعبي ')}
               <span className="arr"><Icon name="ne" /></span>
@@ -305,12 +318,20 @@ export default function GamePlan() {
               {t('Start again', 'ابدأ من جديد')}
             </button>
           </div>
-          <p className="mono mute gp-note">
-            {t(
+          <p className="mono mute gp-note" aria-live="polite">
+            {leadStatus === 'sent' ? t(
               "Our team has your plan and will reach out on your phone soon. Want a copy? Send it to your email or copy it.",
               'وصلت خطتك لفريقنا وبنتواصل معك على جوالك قريب. تبغى نسخة لك؟ أرسلها لإيميلك أو انسخها.',
-            )}
+            ) : leadStatus === 'error' ? t(
+              "Your plan is ready, but it didn't reach our team. Send it on WhatsApp so we can follow up.",
+              'خطتك جاهزة، لكن ما وصلت لفريقنا. أرسلها على واتساب عشان نتابع معك.',
+            ) : t('Your plan is ready. Sending it to our team…', 'خطتك جاهزة. جاري إرسالها لفريقنا…')}
           </p>
+          {leadStatus === 'error' && (
+            <a className="tlink" href={waHref(CONTACT.tel, text)} target="_blank" rel="noopener noreferrer">
+              {t('Send the plan on WhatsApp', 'أرسل الخطة على واتساب')}
+            </a>
+          )}
         </div>
       )}
     </div>

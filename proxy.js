@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { randomBytes } from 'node:crypto';
+import { contentSecurityPolicy } from './lib/security/headers.mjs';
 
 // Both languages are served under their prefix: /en/work and /ar/work.
 // Every page lives in app/[lang], so prefixed requests pass straight through.
@@ -10,6 +12,18 @@ export function proxy(request) {
 
   const m = pathname.match(/^\/(en|ar)(?:\/([^/]+))?(?:\/|$)/);
   if (m) {
+    if (/^\/(en|ar)\/playbook\//.test(pathname)) {
+      const nonce = randomBytes(24).toString('base64');
+      const csp = contentSecurityPolicy({ nonce });
+      const requestHeaders = new Headers(request.headers);
+      // Overwrite any client-supplied nonce or policy.
+      requestHeaders.set('x-nonce', nonce);
+      requestHeaders.set('Content-Security-Policy', csp);
+      const response = NextResponse.next({ request: { headers: requestHeaders } });
+      response.headers.set('Content-Security-Policy', csp);
+      response.headers.set('Cache-Control', 'private, no-store');
+      return response;
+    }
     // A first segment no route knows (e.g. /ar/xyz) still renders the branded
     // not-found page, but with a real 404 status instead of a streamed 200.
     if (m[2] && !SECTIONS.has(m[2])) return NextResponse.rewrite(request.nextUrl, { status: 404 });
@@ -44,5 +58,5 @@ export function pickLang(header) {
 
 export const config = {
   // Pages only: skip Next internals, API routes, proxied media and any file with an extension.
-  matcher: ['/((?!_next|api|media|_cdn|mila-knight-images|.*\\..*).*)'],
+  matcher: ['/:lang(en|ar)/:path*', '/((?!_next|api|media|_cdn|mila-knight-images|.*\\..*).*)'],
 };

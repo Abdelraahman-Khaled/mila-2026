@@ -21,7 +21,7 @@ export default function Laptop({ w, mockup, alt, zoom }) {
           <button
             type="button"
             className="zoomable lap-btn"
-            onClick={() => open([{ img: mockup, alt }], 0)}
+            onClick={(e) => open([{ img: mockup, alt }], 0, e.currentTarget)}
             aria-label={t('Enlarge: ', 'تكبير: ') + alt}
           >
             {img}
@@ -47,7 +47,7 @@ export default function Laptop({ w, mockup, alt, zoom }) {
         <button
           type="button"
           className="zoomable lap-btn"
-          onClick={() => open([{ img: w.img, alt }], 0)}
+          onClick={(e) => open([{ img: w.img, alt }], 0, e.currentTarget)}
           aria-label={t('Enlarge: ', 'تكبير: ') + alt}
         >
           {screen}

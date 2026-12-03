@@ -50,10 +50,16 @@ export default function GamesViewer() {
                 select(i - 1);
                 focusTab((i - 1 + PROJECTS.length) % PROJECTS.length);
               }
+              if (e.key === 'Home' || e.key === 'End') {
+                e.preventDefault();
+                const k = e.key === 'Home' ? 0 : PROJECTS.length - 1;
+                select(k);
+                focusTab(k);
+              }
             }}
           >
             {PROJECTS.map((x, k) => (
-              <li key={x.slug}>
+              <li key={x.slug} role="presentation">
                 <button
                   role="tab"
                   aria-selected={k === i}

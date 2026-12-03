@@ -42,7 +42,7 @@ export default function WorkIndex({ extra = [] }) {
   const total = games.length + more.length;
   const setSector = (id) => window.history.pushState(null, '', href(id === 'all' ? '/work' : '/work/sector/' + id));
   const open = (
-    <span className="mono" style={{ color: 'var(--red)' }}>
+    <span className="mono" style={{ color: 'var(--red-text)' }}>
       {t('Open', 'افتح')} <Icon name="ne" />
     </span>
   );

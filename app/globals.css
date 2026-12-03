@@ -390,6 +390,7 @@ video {
 :root {
   --red: #ee2d21;
   --red-deep: #c9221a;
+  --red-text: #ff5145;
   --ink: #201e1f;
   --ink-2: #2a2829;
   --ink-3: #161415;
@@ -515,7 +516,7 @@ button {
 }
 .env-red {
   background: var(--red);
-  color: var(--ink);
+  color: var(--ink-3);
 }
 .d1,
 .d2,
@@ -546,7 +547,11 @@ button {
   font-variation-settings: "wdth" 125;
 }
 .red {
-  color: var(--red);
+  color: var(--red-text);
+}
+.env-paper .red,
+.env-paper2 .red {
+  color: var(--red-deep);
 }
 .lede {
   font-size: clamp(1.15rem, 1.6vw, 1.45rem);
@@ -636,6 +641,8 @@ button {
   padding: 32px var(--pad);
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 6px;
   transform: translateY(-8px);
   opacity: 0;
@@ -664,6 +671,7 @@ button {
   color: var(--mute-d);
 }
 .wipe {
+  visibility: hidden;
   position: fixed;
   inset: 0;
   z-index: 150;
@@ -722,7 +730,7 @@ main {
   font-weight: 700;
   font-size: 17px;
   padding: 15px 24px;
-  background: var(--red);
+  background: var(--red-deep);
   color: #fff;
   transition:
     background 0.2s,
@@ -3001,7 +3009,7 @@ dialog.lb::backdrop {
 .vlist button[aria-selected="true"] b,
 .vlist button:hover b,
 .vlist button[aria-selected="true"] .mono:first-child {
-  color: var(--red);
+  color: var(--red-text);
 }
 .vstage {
   background: radial-gradient(circle at 50% 40%, #2c292a, #1a1819);
@@ -3633,7 +3641,7 @@ body:after {
   max-width: min(600px, calc(100vh - var(--head) - 170px));
 }
 .movelist > .mono {
-  color: var(--red);
+  color: var(--red-text);
   font-size: 14px;
 }
 .movelist button {
@@ -4589,11 +4597,11 @@ body {
 .rgrid span {
   font-weight: 600;
   font-size: 18px;
-  color: var(--ink);
+  color: var(--ink-3);
 }
 .rgrid em {
   font-style: normal;
-  color: #181617b3;
+  color: var(--ink-3);
 }
 /* The count-up number renders a <span> inside <b>; keep it at the big
    number style instead of picking up the label rule above. */
@@ -5433,8 +5441,8 @@ main {
   border-color: #efeae466;
 }
 .pb-filters button[aria-pressed="true"] {
-  background: var(--red);
-  border-color: var(--red);
+  background: var(--red-deep);
+  border-color: var(--red-deep);
   color: #fff;
 }
 .art-cover {

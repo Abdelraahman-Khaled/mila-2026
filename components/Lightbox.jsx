@@ -18,10 +18,12 @@ export default function LightboxProvider({ children }) {
   const ar = useLang() === 'ar';
 
   const unlock = useRef(null);
-  const open = useCallback((items, i) => {
+  const returnFocus = useRef(null);
+  const open = useCallback((items, i, trigger) => {
     setState({ items, i });
     const d = dialog.current;
     if (!d || d.open) return;
+    returnFocus.current = trigger || document.activeElement;
     d.showModal();
     // Keep the wheel from scrolling the page behind the viewer.
     unlock.current = lockScroll();
@@ -29,6 +31,8 @@ export default function LightboxProvider({ children }) {
   const onClose = () => {
     unlock.current?.();
     unlock.current = null;
+    if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true });
+    returnFocus.current = null;
   };
   useEffect(() => () => unlock.current?.(), []);
   const step = (d) => setState((s) => ({ ...s, i: (s.i + d + s.items.length) % s.items.length }));

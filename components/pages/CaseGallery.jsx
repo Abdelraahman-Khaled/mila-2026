@@ -30,7 +30,7 @@ export function SocialGrid({ short, social = [], media = [] }) {
           type="button"
           className="frame zoomable rv"
           style={{ '--d': Math.min(i, 8) * 0.06 + 's' }}
-          onClick={() => open(items, i)}
+          onClick={(e) => open(items, i, e.currentTarget)}
           aria-label={t('Enlarge: ', 'تكبير: ') + short + t(' social design ', ' تصميم سوشيال ') + (i + 1)}
         >
           {it.img ? (
@@ -50,7 +50,7 @@ export function ProofShot({ short, proof }) {
   const t = useT();
   const alt = t('WhatsApp message from ' + short + ', ' + proof.date, 'رسالة واتساب من ' + short + '، ' + proof.date);
   return (
-    <button type="button" className="shot frame zoomable" onClick={() => open([{ img: proof.img, alt }], 0)} aria-label={t('Enlarge: ', 'تكبير: ') + alt}>
+    <button type="button" className="shot frame zoomable" onClick={(e) => open([{ img: proof.img, alt }], 0, e.currentTarget)} aria-label={t('Enlarge: ', 'تكبير: ') + alt}>
       <Img name={proof.img} alt={alt} loading="lazy" style={{ width: '100%', boxShadow: '0 30px 60px -30px rgba(0,0,0,.5)' }} />
     </button>
   );

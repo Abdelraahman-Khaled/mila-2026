@@ -69,7 +69,7 @@ export default function Shell({ children, footer }) {
       pending.current = null;
       if (p.anim.playState === 'paused') p.anim.play();
     }
-  }, [pathname, route.key, route.title, route.desc]);
+  }, [pathname, lang, route.key, route.title, route.desc]);
 
   // The mobile menu covers the page: don't let the wheel scroll what's behind it.
   useEffect(() => (menu ? lockScroll() : undefined), [menu]);
@@ -89,6 +89,7 @@ export default function Shell({ children, footer }) {
         return;
       }
       busy.current = true;
+      el.style.visibility = 'visible';
       router.prefetch(to);
       const dest = splitLocale(to);
       wipeLabel.current.textContent = describeRoute(dest.path, dest.lang).label;
@@ -110,6 +111,7 @@ export default function Shell({ children, footer }) {
       }, HOLD_AT);
       anim.onfinish = () => {
         busy.current = false;
+        el.style.visibility = 'hidden';
       };
     },
     [router, lang],

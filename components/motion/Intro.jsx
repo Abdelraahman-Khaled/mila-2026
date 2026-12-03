@@ -3,15 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Img from '@/components/Img';
 import { useLang } from '@/components/lang';
-
-export const INTRO_KEY = 'mk-intro';
-
-/**
- * Inline script (runs before first paint) that hides the intro for visitors
- * who already saw it this session or prefer reduced motion. That lets the
- * intro be server-rendered without flashing for returning visitors.
- */
-export const introScript = `try{if(sessionStorage.getItem("${INTRO_KEY}")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-intro","done")}catch(e){}`;
+import { INTRO_KEY } from '@/lib/intro.mjs';
 
 /** Loader: logo + 000→100 counter, then wipes up and away. Once per session. */
 export default function Intro() {

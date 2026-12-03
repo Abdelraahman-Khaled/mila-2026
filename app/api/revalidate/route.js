@@ -7,8 +7,9 @@ import { WORK_TAG } from '@/lib/work/queries';
 export async function POST(request) {
   const secret = process.env.REVALIDATE_SECRET;
   const given = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  const ok =
-    secret && given.length === secret.length && timingSafeEqual(Buffer.from(given), Buffer.from(secret));
+  const givenBytes = Buffer.from(given);
+  const secretBytes = Buffer.from(secret || '');
+  const ok = secret && givenBytes.length === secretBytes.length && timingSafeEqual(givenBytes, secretBytes);
   if (!ok) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
   revalidateTag(WORK_TAG, 'max');

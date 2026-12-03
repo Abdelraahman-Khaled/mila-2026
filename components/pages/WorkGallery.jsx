@@ -82,7 +82,7 @@ export default function WorkGallery({ name, collections }) {
                     key={m.id}
                     type="button"
                     className="frame zoomable wgal-item"
-                    onClick={() => open(items, images.indexOf(m))}
+                    onClick={(e) => open(items, images.indexOf(m), e.currentTarget)}
                     aria-label={`${lang === 'ar' ? 'تكبير' : 'Enlarge'}: ${name} · ${m.alt}`}
                   >
                     <CdnPicture media={m} alt={`${name} · ${m.alt}`} sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw" />

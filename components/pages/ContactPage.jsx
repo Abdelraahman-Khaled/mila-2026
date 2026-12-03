@@ -49,7 +49,11 @@ export default function ContactPage() {
   const send = async (e) => {
     e.preventDefault();
     setTried(true);
-    if (!ready || status === 'sending') return;
+    if (!ready) {
+      e.currentTarget.querySelector('input[type="tel"]')?.focus();
+      return;
+    }
+    if (status === 'sending') return;
     setStatus('sending');
     try {
       const res = await fetch('/api/lead', {
@@ -157,12 +161,13 @@ export default function ContactPage() {
                 <div className="ct-fields">
                   <label>
                     <span className="mono">{t('Your name', 'اسمك')}</span>
-                    <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                    <input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
                   </label>
                   <label>
                     <span className="mono">{t('Phone (required)', 'رقم الجوال (إجباري)')}</span>
                     <input
                       type="tel"
+                      name="phone"
                       dir="ltr"
                       required
                       value={phone}
@@ -171,14 +176,15 @@ export default function ContactPage() {
                       inputMode="tel"
                       placeholder="+966 5x xxx xxxx"
                       aria-invalid={tried && !ready}
+                      aria-describedby={tried && !ready ? 'contact-phone-error' : undefined}
                     />
                   </label>
                   <label>
                     <span className="mono">{t('Business name', 'اسم البزنس')}</span>
-                    <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />
+                    <input name="company" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />
                   </label>
                 </div>
-                {tried && !ready && <p className="gp-err">{t('Please enter a valid phone number.', 'اكتب رقم جوال صحيح لو سمحت.')}</p>}
+                {tried && !ready && <p id="contact-phone-error" className="gp-err" role="alert">{t('Please enter a valid phone number.', 'اكتب رقم جوال صحيح لو سمحت.')}</p>}
 
                 <pre aria-live="polite">{body}</pre>
 
@@ -191,7 +197,7 @@ export default function ContactPage() {
                   {t('Continue on WhatsApp', 'كمّل على واتساب')}
                 </a>
                 {status === 'error' ? (
-                  <p className="gp-err">
+                  <p className="gp-err" role="alert">
                     {t("It didn't go through. Please send it on WhatsApp instead.", 'ما قدرنا نرسل الطلب. كمّل على واتساب لو سمحت.')}
                   </p>
                 ) : (

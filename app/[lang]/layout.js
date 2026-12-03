@@ -3,7 +3,7 @@ import localFont from 'next/font/local';
 import Shell from '@/components/Shell';
 import Footer from '@/components/Footer';
 import SiteJsonLd from '@/components/SiteJsonLd';
-import { introScript } from '@/components/motion/Intro';
+import { introScript } from '@/lib/intro.mjs';
 import { notFound } from 'next/navigation';
 import { routeMetadata } from '@/lib/routes';
 import { LOCALES, dirOf, isLocale } from '@/lib/i18n';
@@ -74,14 +74,12 @@ export default async function RootLayout({ children, params }) {
   const fonts = [nohemi, clash, cairo].map((f) => f.variable).join(' ');
   return (
     <html lang={lang} dir={dirOf(lang)} className={fonts} suppressHydrationWarning>
-      <head>
+      <body>
         <SiteJsonLd lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <noscript>
           <style>{'.intro{display:none}'}</style>
         </noscript>
-      </head>
-      <body>
         <Shell footer={<Footer />}>{children}</Shell>
       </body>
     </html>

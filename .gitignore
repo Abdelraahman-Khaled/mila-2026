@@ -13,3 +13,7 @@
 /public/_cdn/
 .neon
 .env
+/.qa/
+/playwright-report/
+/test-results/
+/qa-initial.png
