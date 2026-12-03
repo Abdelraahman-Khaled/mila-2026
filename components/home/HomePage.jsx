@@ -44,7 +44,8 @@ export default function HomePage({ articles = [], extra = [] }) {
         to: '/work/sector/' + s.id,
         label: t('Healthcare', 'القطاع الصحي'),
         name: s.name,
-        asset: games[0]?.cover,
+        // A campaign banner (if any case study in the board has one) wins over the first cover.
+        asset: BANNER[games.find((p) => BANNER[p.slug])?.slug] || games[0]?.cover,
         count: games.length,
         names: games.map((p) => p.short),
       };

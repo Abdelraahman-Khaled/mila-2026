@@ -3,7 +3,9 @@
 import { useRef, useState } from 'react';
 import Link from '@/components/Link';
 import SplitText from '@/components/motion/SplitText';
+import Img from '@/components/Img';
 import Stage from '@/components/mockups/Stage';
+import { BANNER } from '@/lib/assets';
 import { useContent, useLang } from '@/components/lang';
 import { tr } from '@/lib/i18n';
 import Icon from '@/components/Icon';
@@ -69,7 +71,11 @@ export default function GamesViewer() {
           </ol>
           <div className="vstage" id="vstage" role="tabpanel" aria-labelledby={'g-' + p.slug}>
             <div key={p.slug} className="vstage-img">
-              <Stage p={p} />
+              {BANNER[p.slug] ? (
+                <Img name={BANNER[p.slug]} alt={p.short} className="wp-banner" loading="lazy" sizes="(max-width: 1280px) 100vw, 900px" />
+              ) : (
+                <Stage p={p} />
+              )}
             </div>
             <div key={p.slug + 'r'} className="vrec">
               <div>
