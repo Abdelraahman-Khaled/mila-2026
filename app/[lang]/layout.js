@@ -2,6 +2,7 @@ import { Cairo } from 'next/font/google';
 import localFont from 'next/font/local';
 import Shell from '@/components/Shell';
 import Footer from '@/components/Footer';
+import SiteJsonLd from '@/components/SiteJsonLd';
 import { introScript } from '@/components/motion/Intro';
 import { notFound } from 'next/navigation';
 import { routeMetadata } from '@/lib/routes';
@@ -74,6 +75,7 @@ export default async function RootLayout({ children, params }) {
   return (
     <html lang={lang} dir={dirOf(lang)} className={fonts} suppressHydrationWarning>
       <head>
+        <SiteJsonLd lang={lang} />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <noscript>
           <style>{'.intro{display:none}'}</style>
