@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from '@/components/Link';
 import Stage from '@/components/mockups/Stage';
@@ -86,9 +86,14 @@ export default function WorkIndex({ extra = [] }) {
             <div className="ggrid" style={{ marginTop: 10 }}>
               {games.map((p, i) => (
                 <Link key={p.slug + sector} to={'/work/' + p.slug} className="gcard" style={{ animationDelay: i * 0.06 + 's' }}>
-                  <div className="gimg">
-                    <Stage p={p} small />
-                  </div>
+                  {/* Card image: campaign banner, else the laptop/phone stage. */}
+                  {BANNER[p.slug] ? (
+                    <CoverPic render={(sizes) => <picture><Img name={BANNER[p.slug]} alt={p.short} loading="lazy" sizes={sizes} /></picture>} />
+                  ) : (
+                    <div className="gimg">
+                      <Stage p={p} small />
+                    </div>
+                  )}
                   <div className="gt">
                     <div>
                       <p className="mono mute" style={{ marginBottom: 8 }}>
@@ -121,26 +126,17 @@ export default function WorkIndex({ extra = [] }) {
                 >
                   {/* Card image: campaign banner, else laptop mockup, else the cover. */}
                   {BANNER[p.slug] || !LAPTOP[p.slug] ? (
-                    // The board behind the image is a blurred copy of it, so it takes the image's colours.
-                    <div className="gimg gcover">
-                      {[true, false].map((bg) => {
-                        const sizes = bg ? '20vw' : '(max-width: 860px) 100vw, 50vw';
-                        const pic = BANNER[p.slug] ? (
+                    <CoverPic
+                      render={(sizes) =>
+                        BANNER[p.slug] ? (
                           <picture>
                             <Img name={BANNER[p.slug]} alt={(lang === 'ar' && p.nameAr) || p.name} loading="lazy" sizes={sizes} />
                           </picture>
                         ) : (
                           <CdnPicture media={p.cover} alt={(lang === 'ar' && p.nameAr) || p.name} sizes={sizes} />
-                        );
-                        return bg ? (
-                          <div key="bg" className="gc-bg" aria-hidden="true">
-                            {pic}
-                          </div>
-                        ) : (
-                          <Fragment key="fg">{pic}</Fragment>
-                        );
-                      })}
-                    </div>
+                        )
+                      }
+                    />
                   ) : (
                     <div className="gimg">
                       <Stage p={{ slug: p.slug, short: (lang === 'ar' && p.nameAr) || p.name }} small />
@@ -197,5 +193,17 @@ export default function WorkIndex({ extra = [] }) {
         </section>
       )}
     </>
+  );
+}
+
+/** Banner/cover card image. The board behind it is a blurred copy, so it takes the image's colours. */
+function CoverPic({ render }) {
+  return (
+    <div className="gimg gcover">
+      <div className="gc-bg" aria-hidden="true">
+        {render('20vw')}
+      </div>
+      {render('(max-width: 860px) 100vw, 50vw')}
+    </div>
   );
 }

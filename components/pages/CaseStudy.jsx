@@ -5,7 +5,7 @@ import Link from '@/components/Link';
 import Laptop from '@/components/mockups/Laptop';
 import Phone from '@/components/mockups/Phone';
 import Stage from '@/components/mockups/Stage';
-import { LAPTOP } from '@/lib/assets';
+import { BANNER, LAPTOP } from '@/lib/assets';
 import { ProofShot, SocialGrid } from './CaseGallery';
 import WorkGallery from './WorkGallery';
 import { useContent, useLang } from '@/components/lang';
@@ -61,7 +61,12 @@ export default function CaseStudy({ project: t, media, next }) {
 
       <section className="case-stage env-deep" aria-label={tx('Project showcase', 'عرض المشروع')}>
         <div className="wrap">
-          <Stage p={t} />
+          {/* Campaign banner when there is one (like the other project pages); the laptop stays in the Web section below. */}
+          {BANNER[t.slug] ? (
+            <Img name={BANNER[t.slug]} alt={t.name} className="wp-banner" priority sizes="(max-width: 1280px) 100vw, 1280px" />
+          ) : (
+            <Stage p={t} />
+          )}
         </div>
       </section>
 
