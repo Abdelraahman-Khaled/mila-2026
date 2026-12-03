@@ -2105,13 +2105,14 @@ dialog.lb::backdrop {
   top: 12px;
   right: 12px;
 }
+/* Logical sides: in Arabic "previous" sits on the right (its icon is mirrored to point right). */
 .lb .pv {
-  left: 12px;
+  inset-inline-start: 12px;
   top: 50%;
   transform: translateY(-50%);
 }
 .lb .nx {
-  right: 12px;
+  inset-inline-end: 12px;
   top: 50%;
   transform: translateY(-50%);
 }
