@@ -27,6 +27,20 @@ const nextConfig = {
       // The Dr. Ahmed Alghamdi uploads belong to the Qawam case study.
       { source: '/work/dr-elghamdi', destination: '/en/work/qawam', permanent: true },
       { source: '/:lang(en|ar)/work/dr-elghamdi', destination: '/:lang/work/qawam', permanent: true },
+      // The old site's other pages (rebrand on the same domain): every indexed
+      // URL answers 301/308 to its replacement so rankings transfer.
+      { source: '/:lang(en|ar)/projects', destination: '/:lang/work', permanent: true },
+      { source: '/:lang(en|ar)/about', destination: '/:lang/approach', permanent: true },
+      { source: '/:lang(en|ar)/pricing', destination: '/:lang/services', permanent: true },
+      { source: '/:lang(en|ar)/privacy-policy', destination: '/:lang/privacy', permanent: true },
+      // Old per-service pages → the services page opened on the nearest problem.
+      { source: '/:lang(en|ar)/service/web-development', destination: '/:lang/services/found', permanent: true },
+      { source: '/:lang(en|ar)/service/digital-marketing', destination: '/:lang/services/convert', permanent: true },
+      { source: '/:lang(en|ar)/service/e-commerce', destination: '/:lang/services/convert', permanent: true },
+      { source: '/:lang(en|ar)/service/graphic-design', destination: '/:lang/services/same', permanent: true },
+      { source: '/:lang(en|ar)/service/video-production', destination: '/:lang/services/explain', permanent: true },
+      // Anything else under /service/ (e.g. event-planning, which has no equivalent).
+      { source: '/:lang(en|ar)/service/:rest*', destination: '/:lang/services', permanent: true },
     ];
   },
   async rewrites() {

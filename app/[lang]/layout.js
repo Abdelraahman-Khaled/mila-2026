@@ -52,6 +52,9 @@ export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   return {
+    // Resolves every relative canonical / hreflang / OG URL in routeMetadata
+    // against the production domain instead of the deployment URL.
+    metadataBase: new URL(process.env.SITE_URL || 'https://mila-knight.com'),
     ...routeMetadata('/', lang),
     applicationName: lang === 'ar' ? 'ميلا نايت' : 'Mila Knight',
     formatDetection: { telephone: false },
