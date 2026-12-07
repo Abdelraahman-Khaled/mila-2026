@@ -1,101 +1,57 @@
-import { createReadStream, createWriteStream } from 'node:fs';
-import { copyFile, mkdir, stat } from 'node:fs/promises';
+import { copyFile, mkdir, rm, rmdir } from 'node:fs/promises';
 import path from 'node:path';
-import { pipeline } from 'node:stream/promises';
-
-// Keys are content-addressed, so every file can be cached forever.
-// s-maxage lets a CDN/proxy in front (e.g. Vercel's /media rewrite) cache it too.
-const CACHE = 'public, max-age=31536000, s-maxage=31536000, immutable';
 
 const CONTENT_TYPES = {
   '.webp': 'image/webp',
   '.avif': 'image/avif',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.pdf': 'application/pdf',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.png': 'image/png',
 };
 export const contentType = (file) => CONTENT_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 
+/** Where processed media lives (a Docker volume in production). The site serves it at /media. */
+// turbopackIgnore: runtime folders, not source files (keeps the standalone build from copying the whole project).
+export const mediaRoot = () => path.resolve(/* turbopackIgnore: true */ process.env.LOCAL_STORAGE_DIR || '.media-out');
+
+/** Where dashboard uploads (originals) are kept, shared by the site and the worker. */
+export const originalsRoot = () => path.resolve(/* turbopackIgnore: true */ process.env.ORIGINALS_DIR || '.originals');
+
 /**
- * STORAGE_DRIVER=s3    -> any S3-compatible bucket (Cloudflare R2, Bunny, AWS, MinIO)
- * STORAGE_DRIVER=local -> a folder (dev, or a cPanel/VPS box where nginx serves it as the CDN)
+ * Resolves a stored key to a path inside `root`, or null if the key tries to
+ * escape it (.., absolute paths, drive letters, backslashes, NUL).
  */
-export async function createStorage() {
-  const driver = process.env.STORAGE_DRIVER || 's3';
-  if (driver === 'local') return localStorage();
-  if (driver === 's3') return s3Storage();
-  throw new Error(`Unknown STORAGE_DRIVER "${driver}"`);
+export function safeJoin(root, key) {
+  if (typeof key !== 'string' || !key || /[\\\0]|^\/|^[a-zA-Z]:/.test(key)) return null;
+  const parts = key.split('/');
+  if (parts.some((p) => !p || p === '.' || p === '..')) return null;
+  const full = path.resolve(/* turbopackIgnore: true */ root, ...parts);
+  return full.startsWith(path.resolve(root) + path.sep) ? full : null;
 }
 
-function localStorage() {
-  const root = path.resolve(process.env.LOCAL_STORAGE_DIR || '.media-out');
+/** Processed media on the local disk (keys are content-addressed: work/<slug>/<hash16>/<file>). */
+export async function createStorage() {
+  const root = mediaRoot();
   return {
     name: `local (${root})`,
     async put(key, file) {
-      const dest = path.join(root, key);
+      const dest = safeJoin(root, key);
+      if (!dest) throw new Error(`Bad storage key "${key}"`);
       await mkdir(path.dirname(dest), { recursive: true });
       await copyFile(file, dest);
     },
-    async download(key, dest) {
-      await copyFile(path.join(root, key), dest);
+    /** Deletes a key, or a whole "folder" when given a prefix. Missing files are fine. */
+    async remove(key) {
+      const target = safeJoin(root, key);
+      if (target) await rm(target, { recursive: true, force: true });
     },
-  };
-}
-
-// S3_* wins; otherwise fall back to the AWS-standard vars that `neon env pull`
-// writes for Neon Object Storage (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, ...).
-export function s3Config() {
-  const e = process.env;
-  return {
-    endpoint: e.S3_ENDPOINT || e.AWS_ENDPOINT_URL_S3,
-    region: e.S3_REGION || e.AWS_REGION || 'auto',
-    bucket: e.S3_BUCKET,
-    accessKeyId: e.S3_ACCESS_KEY_ID || e.AWS_ACCESS_KEY_ID,
-    secretAccessKey: e.S3_SECRET_ACCESS_KEY || e.AWS_SECRET_ACCESS_KEY,
-  };
-}
-
-async function s3Storage() {
-  const { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } = await import('@aws-sdk/client-s3');
-  const cfg = s3Config();
-  for (const [k, v] of Object.entries(cfg)) {
-    if (!v) throw new Error(`S3 ${k} is not set (S3_* or AWS_* env vars, required for STORAGE_DRIVER=s3)`);
-  }
-  const bucket = cfg.bucket;
-  const client = new S3Client({
-    region: cfg.region,
-    endpoint: cfg.endpoint,
-    forcePathStyle: true, // required by Neon; also fine for R2/MinIO
-    credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
-  });
-
-  return {
-    name: `s3 (${bucket} @ ${new URL(cfg.endpoint).host})`,
-    async put(key, file) {
-      await client.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: key,
-          Body: createReadStream(file),
-          ContentLength: (await stat(file)).size,
-          ContentType: contentType(file),
-          CacheControl: CACHE,
-        }),
-      );
-    },
-    async download(key, dest) {
-      const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
-      await pipeline(res.Body, createWriteStream(dest));
-    },
-    /** Size in bytes of an existing object, or null if it isn't there. */
-    async size(key) {
-      try {
-        return (await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))).ContentLength ?? null;
-      } catch (err) {
-        if (err?.$metadata?.httpStatusCode === 404 || err?.name === 'NotFound') return null;
-        throw err;
-      }
+    /** Removes a folder only if it's empty (e.g. work/<slug> after its last file is deleted). */
+    async removeIfEmpty(key) {
+      const target = safeJoin(root, key);
+      if (target) await rmdir(target).catch(() => {});
     },
   };
 }

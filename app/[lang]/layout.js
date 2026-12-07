@@ -46,8 +46,9 @@ const cairo = Cairo({
   preload: false,
 });
 
-// Only /en and /ar exist (proxy.js sends unprefixed URLs to one of them, Arabic by default).
-export const dynamicParams = false;
+// Only /en and /ar exist (proxy.js sends unprefixed URLs to one of them, Arabic by default;
+// any other value hits notFound() below). No `dynamicParams = false` here: child pages
+// inherit it, which would 404 every work project or article added after the build.
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }) {

@@ -1,0 +1,68 @@
+# Mila Knight: site + Postgres + media worker. Everything (data and media) lives on this server.
+#
+#   cp .env.example .env      # fill it in
+#   docker compose up -d --build
+#
+# The site listens on 127.0.0.1:${WEB_PORT}; Apache (cPanel) proxies the domain to it.
+# Data lives in named volumes, so rebuilding or updating never touches it.
+name: milaknight
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mila
+      POSTGRES_USER: mila
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mila -d mila"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-}
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-.env}
+    environment:
+      DATABASE_URL: postgres://mila:${POSTGRES_PASSWORD}@db:5432/mila
+      CDN_BASE_URL: /media
+      LOCAL_STORAGE_DIR: /data/media
+      ORIGINALS_DIR: /data/originals
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3010}:3000"
+    volumes:
+      - media:/data/media
+      - originals:/data/originals
+    depends_on:
+      - db
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.media-worker
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-.env}
+    environment:
+      DATABASE_URL: postgres://mila:${POSTGRES_PASSWORD}@db:5432/mila
+      LOCAL_STORAGE_DIR: /data/media
+      ORIGINALS_DIR: /data/originals
+      MEDIA_SOURCE_DIR: /data/import
+      MEDIA_CONCURRENCY: ${MEDIA_CONCURRENCY:-1}
+      REVALIDATE_URL: http://web:3000
+    volumes:
+      - media:/data/media
+      - originals:/data/originals
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
+  media:
+  originals:

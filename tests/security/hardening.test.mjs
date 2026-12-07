@@ -61,6 +61,10 @@ test('cross-site browser requests are rejected before processing', () => {
   assert.equal(rejectCrossSite(jsonRequest('{}', { Origin: 'https://example.com', 'Sec-Fetch-Site': 'cross-site' })), true);
   assert.equal(rejectCrossSite(jsonRequest('{}', { Origin: 'https://example.com' })), false);
   assert.equal(rejectCrossSite(jsonRequest('{}')), false);
+  // Behind Docker the internal URL differs; the browser's Host must match its Origin.
+  const internal = (headers) => new Request('http://0.0.0.0:3000/api/lead', { method: 'POST', headers, body: '{}' });
+  assert.equal(rejectCrossSite(internal({ Origin: 'http://localhost:3010', Host: 'localhost:3010' })), false);
+  assert.equal(rejectCrossSite(internal({ Origin: 'https://evil.invalid', Host: 'localhost:3010' })), true);
 });
 
 test('rate limits block bursts, expire, and remain bounded under unique keys', () => {

@@ -7,6 +7,9 @@ import Icon from '@/components/Icon';
 import { useContent, useLang } from './lang';
 import { tr } from '@/lib/i18n';
 import { waHref } from '@/lib/whatsapp';
+import { gamePlanText } from '@/lib/gameplan-text';
+import { scrollToTarget } from '@/lib/scroll';
+import { content } from '@/lib/content';
 
 function Question({ n, step, title, opts, val, set, next, setStep, t }) {
   return (
@@ -37,7 +40,8 @@ function Question({ n, step, title, opts, val, set, next, setStep, t }) {
 export default function GamePlan() {
   const lang = useLang();
   const t = tr(lang);
-  const { CONTACT, getProject, getService, GP_BUSINESS, GP_NEEDS, GP_PLANS, GP_STAGES, GP_STAGE_LINES } = useContent();
+  const c = useContent();
+  const { CONTACT, getProject, getService, GP_BUSINESS, GP_NEEDS, GP_PLANS, GP_STAGES, GP_STAGE_LINES } = c;
   const [step, setStep] = useState(0);
   const [business, setBusiness] = useState(null);
   const [need, setNeed] = useState(null);
@@ -49,6 +53,8 @@ export default function GamePlan() {
   const [copied, setCopied] = useState(false);
   const [trap, setTrap] = useState(''); // honeypot, see the hidden field in the form
   const [leadStatus, setLeadStatus] = useState('idle');
+  const [mailStatus, setMailStatus] = useState('idle'); // idle | sending | sent | error
+  const boxRef = useRef(null);
   const sentFor = useRef(''); // last details sent, so "Back" + resubmit doesn't email the same lead twice
 
   const plan = useMemo(() => {
@@ -57,43 +63,23 @@ export default function GamePlan() {
   }, [need, stage, GP_PLANS, GP_STAGE_LINES]);
 
   const nm = name.trim();
-  const text = plan
-    ? [
-        t(`Your Mila Knight game plan${nm ? ', ' + nm : ''}`, `خطة لعبك من ميلا نايت${nm ? '، ' + nm : ''}`),
-        '',
-        // Contact details first, so the copy that reaches Mila Knight is a usable lead.
-        ...(nm ? [`${t('Name', 'الاسم')}: ${nm}`] : []),
-        `${t('Phone', 'الجوال')}: ${phone.trim()}`,
-        `${t('Email', 'الإيميل')}: ${email.trim()}`,
-        '',
-        t('THE BOARD', 'الرقعة'),
-        `${plan.g.read} ${plan.stageLine}`,
-        '',
-        t('OUR OPENING MOVES (FIRST 30 DAYS)', 'نقلاتنا الافتتاحية (أول 30 يوم)'),
-        ...plan.g.moves.map((m, i) => `${i + 1}. ${m}`),
-        '',
-        t("THE SERVICES WE'D PLAY", 'الخدمات اللي نلعبها'),
-        plan.g.services.map((s) => getService(s).name).join(' · '),
-        '',
-        t("WHAT WE'LL MEASURE", 'وش بنقيس'),
-        ...plan.g.kpis.map((k) => `- ${k}`),
-        '',
-        t('PROOF ON THE BOARD', 'دليل على الرقعة'),
-        plan.g.proof.line,
-        '',
-        t('NEXT MOVE', 'النقلة الجاية'),
-        t(
-          `Reply to this email or write to ${CONTACT.email} and we'll book a 20-minute call.`,
-          `رد على هذا الإيميل أو راسلنا على ${CONTACT.email} ونحجز مكالمة 20 دقيقة.`,
-        ),
-        '',
-        t('Mila Knight · Marketing. With A Business Mind.', 'ميلا نايت · تسويق. بعقلية بزنس.'),
-      ].join('\n')
-    : '';
+  const text = plan ? gamePlanText({ lang, c, need, stage, name: nm, phone, email }) : '';
 
-  const mailto = `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(
-    t('Your Mila Knight game plan', 'خطة لعبك من ميلا نايت'),
-  )}&body=${encodeURIComponent(text)}`;
+  // Email the plan to the visitor (server rebuilds the text from the ids).
+  const sendCopy = async () => {
+    if (mailStatus === 'sending' || mailStatus === 'sent') return;
+    setMailStatus('sending');
+    try {
+      const res = await fetch('/api/gameplan/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang, need, stage, name: nm, email: email.trim(), website: trap }),
+      });
+      setMailStatus(res.ok ? 'sent' : 'error');
+    } catch {
+      setMailStatus('error');
+    }
+  };
 
   // Build the plan immediately, but only confirm delivery after the API succeeds.
   const sendLead = async () => {
@@ -101,6 +87,8 @@ export default function GamePlan() {
     if (sentFor.current === key) return;
     sentFor.current = key;
     setLeadStatus('sending');
+    // The lead reaches the team in English, whatever language the visitor used.
+    const en = content('en');
     const label = (list, id) => list.find((o) => o.id === id)?.l || id || '';
     try {
       const res = await fetch('/api/lead', {
@@ -112,12 +100,12 @@ export default function GamePlan() {
           name: nm,
           phone: phone.trim(),
           email: email.trim(),
-          business: label(GP_BUSINESS, business),
-          need: label(GP_NEEDS, need),
-          stage: label(GP_STAGES, stage),
+          business: label(en.GP_BUSINESS, business),
+          need: label(en.GP_NEEDS, need),
+          stage: label(en.GP_STAGES, stage),
           page: window.location.href,
           lang,
-          plan: text,
+          plan: gamePlanText({ lang: 'en', c: en, need, stage, name: nm, phone, email }),
           website: trap,
         }),
       });
@@ -142,7 +130,7 @@ export default function GamePlan() {
   const q = { step, setStep, t };
 
   return (
-    <div className="gp">
+    <div className="gp" ref={boxRef}>
       <div className="gp-steps" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
           <i key={i} className={step >= i ? 'on' : ''} />
@@ -181,11 +169,14 @@ export default function GamePlan() {
             {/* Honeypot: hidden from people, bots fill it and their lead is dropped. */}
             <input
               type="text"
-              name="website"
+              // A name autofill doesn't know: "website" got filled by browsers, which silently dropped real sends.
+              name="mk_hp_field"
               value={trap}
               onChange={(e) => setTrap(e.target.value)}
               tabIndex={-1}
-              autoComplete="off"
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
               aria-hidden="true"
               style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', opacity: 0, pointerEvents: 'none' }}
             />
@@ -292,10 +283,32 @@ export default function GamePlan() {
             </section>
           </div>
           <div className="gp-actions">
-            <a className="btn" href={mailto}>
-              {t('Send it to ', 'أرسلها إلى ')}
-              {email.trim()} <span className="arr"><Icon name="ne" /></span>
-            </a>
+            {mailStatus === 'sent' ? (
+              <div className="gp-sent" role="status">
+                <span className="gp-sent-ic" aria-hidden="true"><Icon name="check" /></span>
+                <div>
+                  <p className="gp-sent-t">{t('Plan sent to your email', 'انرسلت الخطة لإيميلك')}</p>
+                  <p className="gp-sent-to" dir="ltr">{email.trim()}</p>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn"
+                onClick={sendCopy}
+                disabled={mailStatus === 'sending'}
+                aria-busy={mailStatus === 'sending'}
+              >
+                {mailStatus === 'sending' ? (
+                  t('Sending…', 'جاري الإرسال…')
+                ) : (
+                  <>
+                    {mailStatus === 'error' ? t('Try again · ', 'حاول مرة ثانية · ') : t('Send it to ', 'أرسلها إلى ')}
+                    {email.trim()} <span className="arr"><Icon name="ne" /></span>
+                  </>
+                )}
+              </button>
+            )}
             <button type="button" className="tlink" onClick={copy}>
               {copied ? (
                 <>
@@ -309,17 +322,30 @@ export default function GamePlan() {
               type="button"
               className="tlink"
               onClick={() => {
+                // The plan is much taller than the questions. Reset with the box's top in view,
+                // or the page shrinks under the reader and drops them somewhere below the tool.
+                const box = boxRef.current;
+                if (box && box.getBoundingClientRect().top < 0) {
+                  scrollToTarget(box, { smooth: false, offset: -100 });
+                }
                 setStep(0);
                 setBusiness(null);
                 setNeed(null);
                 setStage(null);
+                setMailStatus('idle');
               }}
             >
               {t('Start again', 'ابدأ من جديد')}
             </button>
           </div>
           <p className="mono mute gp-note" aria-live="polite">
-            {leadStatus === 'sent' ? t(
+            {mailStatus === 'sent' ? t(
+              "Not in your inbox in a minute? Check your spam folder.",
+              'ما لقيتها خلال دقيقة؟ شيّك على مجلد السبام.',
+            ) : mailStatus === 'error' ? t(
+              "We couldn't email it right now. Copy the plan instead, or try again.",
+              'ما قدرنا نرسلها الحين. انسخ الخطة أو حاول مرة ثانية.',
+            ) : leadStatus === 'sent' ? t(
               "Our team has your plan and will reach out on your phone soon. Want a copy? Send it to your email or copy it.",
               'وصلت خطتك لفريقنا وبنتواصل معك على جوالك قريب. تبغى نسخة لك؟ أرسلها لإيميلك أو انسخها.',
             ) : leadStatus === 'error' ? t(

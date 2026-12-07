@@ -11,6 +11,9 @@
 /public/our-work-complete/
 /.media-out/
 /public/_cdn/
+/.originals/
+# one-time Neon export (scripts/migrate-from-neon.mjs)
+/migration/
 .neon
 .env
 /.qa/

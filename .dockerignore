@@ -1,6 +1,15 @@
 node_modules
 .next
-public
-.media-out
-.env*
 .git
+.env*
+!.env.example
+.media-out
+.originals
+.qa
+playwright-report
+test-results
+# Media is not baked into images: it lives in the `media` volume.
+public/_cdn
+public/our-work-complete
+public/work
+public/banners-1920x1080

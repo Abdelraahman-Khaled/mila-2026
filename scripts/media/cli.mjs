@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Media pipeline CLI. Runs anywhere ffmpeg is installed (your machine, a VPS,
-// a Docker container) — NOT on Vercel. Next.js only reads the results.
+// Media pipeline CLI. Runs where ffmpeg is installed: the `worker` container of
+// docker-compose.yml, or your machine. Next.js only reads the results.
 //
 //   node scripts/media/cli.mjs migrate              create/upgrade tables
 //   node scripts/media/cli.mjs import [dir]         register files from the work folder
@@ -8,9 +8,9 @@
 //   node scripts/media/cli.mjs sync [dir] [-c 2]    import + process
 //   node scripts/media/cli.mjs status               queue summary
 //   node scripts/media/cli.mjs retry                put failed items back in the queue
-//   node scripts/media/cli.mjs push [dir] [-c 8]    upload an already-processed folder (default public/_cdn)
-//                                                   to the S3 bucket; skips files already there
-import { readFile, readdir, stat } from 'node:fs/promises';
+//   node scripts/media/cli.mjs watch [-c 1]         migrate, then process forever (the Docker worker);
+//                                                   wakes instantly on NOTIFY work_media from the dashboard
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
@@ -35,7 +35,8 @@ if (!process.env.DATABASE_URL) {
 const sql = postgres(process.env.DATABASE_URL, { max: concurrency + 1, prepare: false, onnotice: () => {} });
 
 async function revalidate() {
-  const site = process.env.SITE_URL;
+  // Inside Docker the worker reaches the site directly (http://web:3000).
+  const site = process.env.REVALIDATE_URL || process.env.SITE_URL;
   const secret = process.env.REVALIDATE_SECRET;
   if (!site || !secret) return;
   try {
@@ -44,8 +45,10 @@ async function revalidate() {
       headers: { authorization: `Bearer ${secret}` },
     });
     console.log(`revalidate ${site}: ${res.status}`);
+    return res.ok;
   } catch (err) {
     console.warn(`revalidate ${site} failed: ${err.message}`);
+    return false;
   }
 }
 
@@ -62,13 +65,64 @@ async function status() {
   for (const f of failed) console.log(`  failed #${f.id} ${f.source_key}: ${f.error?.split('\n')[0]}`);
 }
 
+const migrate = async () => sql.unsafe(await readFile(path.join(ROOT, 'db/schema.sql'), 'utf8'));
+
+// The database container may still be starting (compose under Podman doesn't wait for health).
+async function waitForDb() {
+  for (let i = 1; ; i++) {
+    try {
+      await sql`select 1`;
+      return;
+    } catch (err) {
+      if (i >= 30) throw err;
+      console.log(`waiting for the database (${err.code || err.message})…`);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
+
+async function watch() {
+  await waitForDb();
+  await migrate();
+  const storage = await createStorage();
+  console.log(`worker ready: ${concurrency} worker(s) -> ${storage.name}`);
+  // The site image is built without the database, so pages prerendered at build
+  // time have no DB projects. Refresh them once the site is up.
+  (async () => {
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setTimeout(r, 5000));
+      if (await revalidate()) return;
+    }
+  })();
+  let wake = () => {};
+  await sql.listen('work_media', () => wake());
+  for (;;) {
+    try {
+      const totals = await processQueue(sql, { storage, sourceDir, concurrency, log: console.log });
+      if (totals.ok || totals.failed) console.log(totals);
+      if (totals.ok) await revalidate();
+    } catch (err) {
+      console.error('worker loop error:', err.message);
+    }
+    // Sleep until the dashboard notifies us, or poll every minute as a fallback.
+    await new Promise((r) => {
+      const t = setTimeout(r, 60_000);
+      wake = () => (clearTimeout(t), r());
+    });
+  }
+}
+
 async function main() {
   switch (cmd) {
     case 'migrate': {
-      await sql.unsafe(await readFile(path.join(ROOT, 'db/schema.sql'), 'utf8'));
+      await waitForDb();
+      await migrate();
       console.log('schema up to date');
       break;
     }
+    case 'watch':
+      await watch();
+      break;
     case 'import': {
       console.log(`importing from ${sourceDir}`);
       console.log(await importFolder(sql, sourceDir));
@@ -87,65 +141,13 @@ async function main() {
     case 'status':
       await status();
       break;
-    case 'push': {
-      // Same keys as the local CDN folder, so the DB needs no changes.
-      process.env.STORAGE_DRIVER = 's3';
-      const storage = await createStorage();
-      const dir = path.resolve(ROOT, args[0] || 'public/_cdn');
-      const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
-        .filter((e) => e.isFile())
-        .map((e) => path.join(e.parentPath ?? e.path, e.name));
-      console.log(`pushing ${files.length} files from ${dir} -> ${storage.name}`);
-      let up = 0, skip = 0, bytes = 0, i = 0;
-      const failed = [];
-      // One file failing (e.g. a timeout on a big video) must not stop the rest; retry it a few times.
-      const pushOne = async (file, key, size) => {
-        for (let attempt = 1; ; attempt++) {
-          try {
-            if ((await storage.size(key)) === size) return false;
-            await storage.put(key, file);
-            return true;
-          } catch (err) {
-            if (attempt >= 3) throw err;
-            await new Promise((r) => setTimeout(r, 2000 * attempt));
-          }
-        }
-      };
-      const worker = async () => {
-        while (i < files.length) {
-          const file = files[i++];
-          const key = path.relative(dir, file).split(path.sep).join('/');
-          const { size } = await stat(file);
-          try {
-            if (!(await pushOne(file, key, size))) {
-              skip++;
-              continue;
-            }
-          } catch (err) {
-            failed.push(key);
-            console.error(`  FAIL ${key}: ${err.name || ''} ${err.message}`);
-            continue;
-          }
-          up++;
-          bytes += size;
-          if (up % 25 === 0) console.log(`  ${up} uploaded (${(bytes / 1048576).toFixed(0)} MB)…`);
-        }
-      };
-      await Promise.all(Array.from({ length: Math.max(concurrency, 6) }, worker));
-      console.log({ uploaded: up, skipped: skip, failed: failed.length, mb: +(bytes / 1048576).toFixed(1) });
-      if (failed.length) {
-        console.error('Some files did not upload; run `npm run media:push` again.');
-        process.exitCode = 1;
-      }
-      break;
-    }
     case 'retry': {
       const r = await sql`update work_media set status = 'pending', attempts = 0, error = null where status = 'failed'`;
       console.log(`${r.count} item(s) re-queued`);
       break;
     }
     default:
-      console.log(await readFile(fileURLToPath(import.meta.url), 'utf8').then((s) => s.split('\n').slice(1, 13).join('\n')));
+      console.log(await readFile(fileURLToPath(import.meta.url), 'utf8').then((s) => s.split('\n').slice(1, 12).join('\n')));
   }
 }
 

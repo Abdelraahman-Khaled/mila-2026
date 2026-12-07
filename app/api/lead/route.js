@@ -1,4 +1,5 @@
-import nodemailer from 'nodemailer';
+import { logoAttachments, smtpTransport } from '@/lib/mail';
+import { leadEmailHtml } from '@/lib/lead-email';
 import { CONTACT } from '@/lib/data';
 import { createHash } from 'node:crypto';
 import { boundedJson, createRateLimiter, privateJson, rejectCrossSite, RequestError } from '@/lib/security/requests.mjs';
@@ -35,7 +36,10 @@ export async function POST(request) {
   }
 
   // Honeypot: real visitors never see or fill this field. Pretend success for bots.
-  if (d.website) return privateJson({ ok: true }, 200);
+  if (d.website) {
+    console.warn('[lead] honeypot filled, not sent');
+    return privateJson({ ok: true }, 200);
+  }
 
   const lead = {
     source: ['contact', 'gameplan'].includes(d.source) ? d.source : 'website',
@@ -51,6 +55,7 @@ export async function POST(request) {
     plan: String(d.plan || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 8000),
   };
   if (!isPhone(lead.phone) || (lead.email && !isEmail(lead.email))) {
+    console.warn(`[lead] rejected 400 invalid · phone=${isPhone(lead.phone)} email=${!lead.email || isEmail(lead.email)}`);
     return privateJson({ ok: false, error: 'invalid' }, 400);
   }
 
@@ -59,53 +64,47 @@ export async function POST(request) {
   const phoneKey = createHash('sha256').update(digits).digest('hex');
   for (const [key, count] of [[`phone:${phoneKey}`, 3], ['all-leads', 60]]) {
     const result = limit(key, count, 10 * 60 * 1000);
+    if (!result.allowed) console.warn(`[lead] rejected 429 rate-limited · ${key.startsWith('phone:') ? 'same phone' : 'all leads'} · retry in ${result.retryAfter}s`);
     if (!result.allowed) return privateJson({ ok: false, error: 'rate-limited' }, 429, { 'Retry-After': String(result.retryAfter) });
   }
 
-  const { SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_USER || !SMTP_PASS) {
+  const transport = smtpTransport();
+  if (!transport) {
     console.error('[lead] SMTP credentials not configured');
     return privateJson({ ok: false, error: 'not-configured' }, 503);
   }
+  const { SMTP_USER } = process.env;
 
-  const port = Number(process.env.SMTP_PORT) || 465;
-  const transport = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port,
-    secure: port === 465,
-    requireTLS: port !== 465,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-    disableFileAccess: true,
-    disableUrlAccess: true,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-
-  const label = { gameplan: 'الخطة المجانية', contact: 'صفحة التواصل' }[lead.source] || lead.source;
+  const label = { gameplan: 'Free game plan', contact: 'Contact page' }[lead.source] || lead.source;
+  const time = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Riyadh' }) + ' (Riyadh)';
   const rows = [
-    ['المصدر', label],
-    ['الاسم', lead.name || '—'],
-    ['الجوال', lead.phone],
-    ['الإيميل', lead.email || '—'],
-    ['اسم البزنس', lead.company || '—'],
-    ['نوع البزنس', lead.business || '—'],
-    ['المشكلة / الاحتياج', lead.need || '—'],
-    ['المرحلة', lead.stage || '—'],
-    ['لغة الموقع', lead.lang],
-    ['الصفحة', lead.page || '—'],
-    ['الوقت', new Date().toLocaleString('en-GB', { timeZone: 'Asia/Riyadh' }) + ' (الرياض)'],
+    ['Source', label],
+    ['Name', lead.name || '—'],
+    ['Phone', lead.phone],
+    ['Email', lead.email || '—'],
+    ['Company', lead.company || '—'],
+    // Always shown (even when skipped), so the team knows who this is and what they want.
+    [lead.source === 'contact' ? 'Who they are' : 'Business type', lead.business || 'Not specified'],
+    ['Need', lead.need || 'Not specified'],
+    ['Stage', lead.stage || '—'],
+    ['Site language', lead.lang === 'en' ? 'English' : 'Arabic'],
+    ['Page', lead.page || '—'],
+    ['Time', time],
   ];
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + (lead.plan ? `\n\n— نص الطلب كما شافه الزائر —\n\n${lead.plan}` : '');
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + (lead.plan ? `\n\n— The plan as the visitor saw it —\n\n${lead.plan}` : '');
 
   try {
-    await transport.sendMail({
-      from: { name: 'Mila Knight Website', address: SMTP_USER },
+    const info = await transport.sendMail({
+      from: { name: 'Mila Knight Website (Lead)', address: SMTP_USER },
       to: process.env.LEAD_TO || CONTACT.email,
       replyTo: lead.email || undefined,
-      subject: `ليد جديد · ${label} · ${lead.name || lead.phone}`,
+      subject: `New lead · ${label} · ${lead.name || lead.phone}`,
       text,
+      // Branded version; the table skips empty fields so it reads cleanly.
+      html: leadEmailHtml({ lead, label, time, rows: rows.filter(([k, v]) => v !== '—' && k !== 'Source' && k !== 'Time') }),
+      attachments: await logoAttachments(),
     });
+    console.log('[lead] sent', lead.source, info.messageId, info.response);
   } catch (error) {
     console.error('[lead] send failed:', error?.code || 'SMTP_ERROR', error?.responseCode || '');
     return privateJson({ ok: false, error: 'send-failed' }, 502);

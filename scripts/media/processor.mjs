@@ -2,6 +2,7 @@ import { mkdtemp, rm, copyFile, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { processImage, processVideo } from './ffmpeg.mjs';
+import { originalsRoot, safeJoin } from './storage.mjs';
 
 const MAX_ATTEMPTS = 3;
 const STALE_MINUTES = 60; // a "processing" row older than this is assumed crashed
@@ -23,23 +24,23 @@ async function claim(sql) {
   return row || null;
 }
 
-async function resolveSource(row, { sourceDir, storage, tmp }) {
+// local:<path>  -> a file in the bulk-import folder (MEDIA_SOURCE_DIR)
+// upload:<path> -> a file uploaded from the dashboard (ORIGINALS_DIR)
+function resolveSource(row, { sourceDir }) {
   const [scheme, ...rest] = row.source_key.split(':');
   const ref = rest.join(':');
-  if (scheme === 'local') return path.join(sourceDir, ...ref.split('/'));
-  if (scheme === 'storage') {
-    const dest = path.join(tmp, 'original' + path.extname(ref));
-    await storage.download(ref, dest);
-    return dest;
-  }
-  throw new Error(`Unknown source scheme in "${row.source_key}"`);
+  const root = scheme === 'local' ? sourceDir : scheme === 'upload' ? originalsRoot() : null;
+  if (!root) throw new Error(`Unknown source scheme in "${row.source_key}"`);
+  const file = safeJoin(root, ref);
+  if (!file) throw new Error(`Bad source path in "${row.source_key}"`);
+  return file;
 }
 
 async function processRow(sql, row, ctx) {
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'mila-media-'));
   const started = Date.now();
   try {
-    const input = await resolveSource(row, { ...ctx, tmp });
+    const input = resolveSource(row, ctx);
     let result;
     if (row.kind === 'image') result = await processImage(input, tmp);
     else if (row.kind === 'video') result = await processVideo(input, tmp);

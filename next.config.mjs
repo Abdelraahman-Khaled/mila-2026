@@ -2,6 +2,8 @@ import { securityHeaders } from './lib/security/headers.mjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Self-contained server for the Docker image (see Dockerfile).
+  output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
@@ -10,10 +12,6 @@ const nextConfig = {
     // /public/mila-knight-images at the size the device actually needs.
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 365,
-    // Work media is already compressed by the media worker (AVIF/WebP ladders),
-    // so render it with <picture>/srcSet directly; this only allows next/image
-    // as a fallback for CDN URLs.
-    remotePatterns: [{ protocol: 'https', hostname: 'cdn.mila-knight.com' }],
   },
   async redirects() {
     // The original hash router also accepted /insights as an alias of /playbook.
@@ -44,14 +42,6 @@ const nextConfig = {
       // Anything else under /service/ (e.g. event-planning, which has no equivalent).
       { source: '/:lang(en|ar)/service/:rest*', destination: '/:lang/services', permanent: true },
     ];
-  },
-  async rewrites() {
-    // Work media lives in a public bucket (Neon Object Storage). Serving it
-    // through /media keeps URLs on the site's own domain and lets Vercel's
-    // CDN cache each file (they're immutable), so the bucket is hit once.
-    // MEDIA_ORIGIN = "<AWS_ENDPOINT_URL_S3>/<bucket>", e.g. https://…/work-media
-    const origin = process.env.MEDIA_ORIGIN?.replace(/\/+$/, '');
-    return origin ? [{ source: '/media/:path*', destination: `${origin}/:path*` }] : [];
   },
   async headers() {
     return [

@@ -21,12 +21,16 @@ npx playwright install chromium firefox webkit # first run only
 npm run test:e2e
 ```
 
-The suite starts a production server on port 3100 and checks Arabic/English at
+The suite starts a production server on port 3100 (`npm start` = the standalone
+build) and checks Arabic/English at
 320, 375, 390, 768, 860, 1024 and 1440px in Chromium, Firefox and WebKit. It also
 checks navigation, filters, the services game, contact/game-plan validation and
 delivery states, images, video controls, live articles, accessibility, redirects
 and API validation. Lead submissions are intercepted in the browser tests;
 the suite does not send email or change production data.
+
+To test the Docker stack instead (real database and media), start it and run
+`QA_BASE_URL=http://localhost:3010 npm run test:e2e`.
 
 Use `npm run test:responsive` for the viewport checks only. The HTML results are
 written to `playwright-report/index.html`; failed tests include screenshots and
@@ -128,40 +132,92 @@ in `lib/assets.js` at a new file.
 - **Instant navigation**: links are real `href`s, prefetched by Next.js. The page wipe
   waits for the next page if it isn't ready, so it never uncovers a stale page.
 
-## Deploying
+## Deploying (Docker on our server)
 
-Works on Vercel or any Node host (`npm run build && npm start`). The image optimiser
-needs a server. For a purely static host, add `output: 'export'` and
-`images: { unoptimized: true }` to `next.config.mjs`; the site still works, but serves
-the original image files.
+Everything runs on our own server with `docker compose` (Podman on the WHM box works the same way):
 
-## Work media backend
+| Service | What it does |
+| --- | --- |
+| `db` | Postgres 16. Holds `work_projects` + `work_media` (volume `pgdata`) |
+| `web` | The site (Next.js standalone). Listens on `127.0.0.1:${WEB_PORT}` (default 3010) |
+| `worker` | ffmpeg media worker. Applies the schema on start, then compresses uploads as they arrive |
 
-Images and videos for `/work` live in Postgres + a CDN, not in the repo.
+Data lives in named volumes (`pgdata`, `media` = processed files served at `/media`,
+`originals` = dashboard uploads), so rebuilding or updating never touches it.
+
+### First install
+
+1. `git clone` the repo on the server, `cp .env.example .env` and fill it in.
+   For the dashboard password: `npm run admin:hash -- "a long password"` (on any machine
+   with Node) and paste the printed line into `.env`.
+2. `docker compose up -d --build`
+3. Point the domain at the site. Apache (cPanel) keeps ports 80/443 and AutoSSL; add an
+   include for the domain, e.g. `/etc/apache2/conf.d/userdata/ssl/2_4/<cpuser>/mila-knight.com/proxy.conf`
+   (and the same under `std/` for plain http):
+
+   ```apache
+   ProxyPreserveHost On
+   ProxyPass /.well-known !
+   ProxyPass / http://127.0.0.1:3010/
+   ProxyPassReverse / http://127.0.0.1:3010/
+   RequestHeader set X-Forwarded-Proto "https"
+   ```
+
+   then `/scripts/rebuildhttpdconf && systemctl restart httpd`.
+4. Check `https://mila-knight.com/api/work` returns projects, then sign in at `/admin`.
+
+### Updating
+
+```bash
+git pull && docker compose up -d --build
+```
+
+### Moving off Neon (one time)
+
+On a machine that still has the Neon `.env.local`:
+
+1. `npm run migrate:neon` writes `migration/work.sql` and checks that every media file
+   is in `public/_cdn` (downloading any missing one from the Neon bucket).
+2. Copy `migration/work.sql` and the `public/_cdn` folder to the server, then:
+
+   ```bash
+   docker compose exec -T db psql -U mila -d mila < migration/work.sql
+   docker cp _cdn/. milaknight-web-1:/data/media/
+   docker compose exec -u root web chown -R node:node /data/media
+   docker compose restart worker      # refreshes the site's cached pages
+   ```
+
+After that, `scripts/migrate-from-neon.mjs`, the `migrate:neon` script and the
+`@aws-sdk/client-s3` dev dependency can be deleted.
+
+## Works dashboard (`/admin`)
+
+Single admin login (`ADMIN_USER`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` in `.env`).
+
+- Create, edit, hide, order and delete projects (name EN/AR, slug, category, sector, summary).
+- Upload images and videos (drag and drop, sent in 8 MB chunks). The worker compresses them
+  and they appear on the site when ready; the page shows progress and lets you retry failures.
+- Per file: order, cover, alt text, collection, hide, delete (files are removed from disk too).
+- Every change refreshes the public pages right away.
+
+## Work media pipeline
 
 ```
-originals folder ──▶ media worker (ffmpeg) ──▶ R2 bucket ──▶ cdn.mila-knight.com
- (public/work)        npm run media:sync        work/<slug>/<hash>/…
-                            │
-                            ▼
-                       Postgres (Neon) ◀── Next.js /api/work  (read-only, Vercel)
+dashboard upload ──▶ originals volume ──▶ worker (ffmpeg) ──▶ media volume ──▶ /media/<key>
+                         NOTIFY work_media      │              work/<slug>/<hash>/…
+                                                ▼
+                                       Postgres (db container) ◀── Next.js pages
 ```
 
-- **DB:** `db/schema.sql` — `work_projects` + `work_media` (status queue, variants as JSON). Only object keys are stored; URLs are built from `CDN_BASE_URL`.
-- **Worker:** `scripts/media/` — runs wherever ffmpeg is installed (your machine, VPS, `Dockerfile.media-worker`). Never on Vercel.
+- **DB:** `db/schema.sql`: `work_projects` + `work_media` (status queue, variants as JSON). Only file keys are stored; URLs are built from `CDN_BASE_URL` (`/media`).
+- **Worker:** `scripts/media/`, run by the `worker` container (`cli.mjs watch`).
   - Images → AVIF + WebP at 480/960/1600/2400 (no upscaling), blur placeholder. Transparent PNGs → WebP only.
   - Videos → H.264 MP4 (faststart, ≤30fps) at 1920 + 960 long side, WebP posters.
-  - PDFs → uploaded as-is, imported **unpublished**.
-  - Files are content-hashed: re-running only processes new/changed files; duplicates are skipped.
-- **Folder layout:** `<Category>/<Client>/<any sub-folders>/file`. Sub-folders become `collection` ids (`فيديوهات` → `videos`, `كاروسيل` → `carousel`, …). Client folder → project slug via `scripts/media/work-map.json`.
-
-### Setup
-
-1. Copy `.env.example` → `.env.local` and fill in `DATABASE_URL`, the `S3_*` keys and `REVALIDATE_SECRET`.
-2. `npm run db:migrate`
-3. `npm run media:sync` (import + compress + upload). `-- -c 4` for more parallel workers.
-4. `npm run media:status` / `npm run media:retry`.
-5. On Vercel set `DATABASE_URL`, `CDN_BASE_URL`, `REVALIDATE_SECRET`.
+  - PDFs → kept as-is, imported **unpublished**.
+  - Files are content-hashed: duplicates in a project are skipped.
+- **Bulk import (optional):** put a folder `<Category>/<Client>/<sub-folders>/file` in the worker container at `/data/import` and run
+  `docker compose exec worker node scripts/media/cli.mjs sync`. Sub-folders become `collection` ids; client folder → slug via `scripts/media/work-map.json`.
+- `docker compose exec worker node scripts/media/cli.mjs status` / `retry` for the queue.
 
 ### API
 
@@ -169,7 +225,8 @@ originals folder ──▶ media worker (ffmpeg) ──▶ R2 bucket ──▶ c
 | --- | --- |
 | `GET /api/work[?category=FMCG]` | projects with cover + media counts |
 | `GET /api/work/:slug` | project + `collections[{id, media[]}]` |
-| `POST /api/revalidate` (Bearer secret) | refreshes cached work data (worker calls it automatically) |
+| `POST /api/revalidate` (Bearer secret) | refreshes cached work data (the worker calls it) |
+| `GET /media/<key>` | a processed media file (immutable, supports Range for video) |
 
 Server components can skip HTTP and call `getWorkProjects()` / `getWorkProject(slug)` from `lib/work/queries.js`.
 Images come back as `{src, sources:[{type, srcSet}], width, height, blur}` (render with `<picture>`), videos as `{poster, sources:[{src, width, height}], duration}`.

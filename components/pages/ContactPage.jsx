@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { content } from '@/lib/content';
 import Icon from '@/components/Icon';
 import { useContent, useLang } from '@/components/lang';
 import { tr } from '@/lib/i18n';
@@ -64,11 +65,12 @@ export default function ContactPage() {
           name: nm,
           phone: phone.trim(),
           company: co,
-          business: who || '',
-          need: problemText,
+          // In English for the team, whatever language the visitor used.
+          business: whoIdx == null ? '' : content('en').CONTACT_WHO[whoIdx],
+          need: problem === 'other' ? 'Something else' : content('en').PROBLEMS.find((x) => x.id === problem)?.q || '',
           page: window.location.href,
           lang,
-          plan: body,
+          // No `plan` text: it repeats the fields above, in the visitor's language.
           website: trap,
         }),
       });
@@ -150,11 +152,14 @@ export default function ContactPage() {
                 {/* Honeypot: hidden from people, bots fill it and their lead is dropped. */}
                 <input
                   type="text"
-                  name="website"
+                  // A name autofill doesn't know: "website" got filled by browsers, which silently dropped real leads.
+                  name="mk_hp_field"
                   value={trap}
                   onChange={(e) => setTrap(e.target.value)}
                   tabIndex={-1}
-                  autoComplete="off"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   aria-hidden="true"
                   style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', opacity: 0, pointerEvents: 'none' }}
                 />

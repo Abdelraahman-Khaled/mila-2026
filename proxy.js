@@ -57,6 +57,7 @@ export function pickLang(header) {
 }
 
 export const config = {
-  // Pages only: skip Next internals, API routes, proxied media and any file with an extension.
-  matcher: ['/:lang(en|ar)/:path*', '/((?!_next|api|media|_cdn|mila-knight-images|.*\\..*).*)'],
+  // Pages only: skip Next internals, API routes, work media, the dashboard (/admin)
+  // and any file with an extension.
+  matcher: ['/:lang(en|ar)/:path*', '/((?!_next|api|media|admin|_cdn|mila-knight-images|.*\\..*).*)'],
 };

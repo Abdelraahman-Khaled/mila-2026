@@ -73,3 +73,41 @@ test('article policy uses a fresh nonce and actually blocks injected JavaScript'
   await expect(page).toHaveURL(/\/en\/contact$/);
   await expect(page.locator('.ct-send')).toBeVisible();
 });
+
+test('works dashboard requires a same-site signed-in session', async ({ request, baseURL }) => {
+  // The dashboard is not locale-redirected, and pages bounce to the login screen.
+  const page = await request.get('/admin', { maxRedirects: 0 });
+  expect(page.status()).toBe(307);
+  expect(page.headers().location).toContain('/admin/login');
+  expect((await request.get('/admin/login')).status()).toBe(200);
+
+  for (const [method, path] of [
+    ['get', '/api/admin/projects'], ['post', '/api/admin/projects'], ['patch', '/api/admin/projects/1'],
+    ['delete', '/api/admin/projects/1'], ['delete', '/api/admin/media/1'], ['post', '/api/admin/upload'],
+  ]) {
+    const response = await request[method](path, { headers: { Origin: baseURL }, data: {} });
+    expect(response.status(), `${method} ${path}`).toBe(401);
+    expect(response.headers()['cache-control']).toBe('no-store');
+  }
+  // Cross-site requests are refused before credentials are even checked.
+  const cross = await request.post('/api/admin/login', { data: { user: 'x', password: 'y' }, headers: { Origin: 'https://evil.invalid' } });
+  expect(cross.status()).toBe(403);
+  const forged = await request.get('/api/admin/projects', { headers: { Cookie: 'mk_admin=eyJ1IjoiYWRtaW4iLCJleHAiOjk5OTk5OTk5OTk5OTl9.forged' } });
+  expect(forged.status()).toBe(401);
+});
+
+test('media route serves only files inside the media folder, with ranges', async ({ request }) => {
+  for (const path of ['/media/..%2f..%2fetc/passwd', '/media/%2e%2e/%2e%2e/etc/passwd', '/media/work/nope.webp']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  const { projects } = await (await request.get('/api/work')).json();
+  const src = projects.find((p) => p.cover?.src)?.cover.src;
+  test.skip(!src?.startsWith('/media/'), 'media is served from another origin');
+  const full = await request.get(src);
+  expect(full.status()).toBe(200);
+  expect(full.headers()['cache-control']).toContain('immutable');
+  const part = await request.get(src, { headers: { Range: 'bytes=0-99' } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()['content-range']).toMatch(/^bytes 0-99\/\d+$/);
+  expect((await part.body()).length).toBe(100);
+});

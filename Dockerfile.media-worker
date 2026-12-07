@@ -1,7 +1,6 @@
-# Media worker: ffmpeg + the media CLI. Runs on the VPS, not on Vercel.
-#   docker build -f Dockerfile.media-worker -t mila-media-worker .
-#   docker run --rm --env-file .env.local -v /srv/work-originals:/media mila-media-worker sync /media
-FROM node:22-bookworm-slim
+# Media worker: ffmpeg + the media CLI. Built and run by docker-compose.yml
+# (`worker` service: migrates the schema, then compresses uploads as they arrive).
+FROM docker.io/library/node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -9,5 +8,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY db ./db
 COPY scripts/media ./scripts/media
-ENTRYPOINT ["node", "scripts/media/cli.mjs"]
-CMD ["process"]
+RUN mkdir -p /data/media /data/originals && chown -R node:node /data
+USER node
+# Low CPU priority: video encoding must not slow down the other sites on the server.
+ENTRYPOINT ["nice", "-n", "10", "node", "scripts/media/cli.mjs"]
+CMD ["watch"]

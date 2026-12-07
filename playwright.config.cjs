@@ -14,10 +14,15 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: ['chromium', 'firefox', 'webkit'].map(browserName => ({ name: browserName, use: { browserName } })),
-  webServer: {
-    command: 'node node_modules/next/dist/bin/next start --port 3100',
-    url: 'http://localhost:3100/en',
-    reuseExistingServer: !process.env.CI,
-    timeout: 60000,
-  },
+  // QA_BASE_URL=http://localhost:3010 tests the Docker stack instead of starting a server.
+  webServer: process.env.QA_BASE_URL
+    ? undefined
+    : {
+        // output: 'standalone' -> run the built server (after `npm run build`).
+        command: 'node scripts/start-standalone.mjs',
+        env: { PORT: '3100', HOSTNAME: '127.0.0.1' },
+        url: 'http://localhost:3100/en',
+        reuseExistingServer: !process.env.CI,
+        timeout: 60000,
+      },
 });

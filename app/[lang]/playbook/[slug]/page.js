@@ -7,7 +7,7 @@ import { localize } from '@/lib/i18n';
 // Posts are read live from the blog API (no-store), as on the old site: a cached
 // copy of a post deleted later would otherwise keep being served.
 export const dynamic = 'force-dynamic';
-// The [lang] layout sets dynamicParams = false; every slug here comes from the API.
+// Every slug here comes from the API; posts published after the build render on first visit.
 export const dynamicParams = true;
 
 const decode = (slug) => {
