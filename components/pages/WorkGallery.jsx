@@ -17,6 +17,9 @@ const LABELS_AR = {
   countdown: 'العد التنازلي',
   'seamless-expo': 'معرض سيملس',
   'screen-videos': 'فيديوهات الشاشات',
+  branding: 'الهوية البصرية',
+  'black-friday': 'عروض الجمعة البيضاء',
+  'year-end-offers': 'عروض نهاية السنة',
 };
 
 const LABELS = {
@@ -31,6 +34,9 @@ const LABELS = {
   countdown: 'Countdown',
   'seamless-expo': 'Seamless expo',
   'screen-videos': 'Screen videos',
+  branding: 'Brand identity',
+  'black-friday': 'White Friday offers',
+  'year-end-offers': 'Year-end offers',
 };
 
 const label = (id, lang) =>
